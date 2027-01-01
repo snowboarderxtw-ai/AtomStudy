@@ -57,6 +57,10 @@ svg.ink path{fill:none;stroke:var(--ink);stroke-width:6;stroke-linecap:round;str
 .zr button{width:42px;height:44px;border:1px solid #9aa9a5;border-radius:6px;background:#fff;font-size:20px;padding:0;touch-action:manipulation}.zr .w2{width:auto;padding:0 12px;font-size:16px}
 .fig{display:block;width:100%;max-width:400px;margin:10px 0;background:#fff;border:1px solid var(--line);border-radius:6px}.fig text{font-size:11px;fill:#33403e;font-family:var(--sans)}.fig .nm{font-size:14px;font-weight:700}.fig path{fill:none}.fig .gr{stroke:#e3e8e6}.fig .ax{stroke:#33403e;stroke-width:1.5}.fig .ln{stroke:#1f5f8b;stroke-width:2.5}
 .nu{display:flex;align-items:center;gap:10px;margin-top:10px}.nu .fill{margin:0;width:170px;flex:none}
+.lecb{display:flex;gap:18px;margin-top:10px}.lecb .say{font-size:16px;padding:6px 0;min-height:36px}
+.lec:empty{display:none}.lec{margin-top:8px;border:1px solid var(--line);border-radius:6px;padding:12px 14px;background:#fff}
+.lec ol{list-style:none;margin:0;padding:0}.lec li{display:grid;grid-template-columns:88px 1fr;gap:10px;padding:8px 6px;border-radius:4px}.lec li b{color:var(--sub);font-size:15px}.lec li span{white-space:pre-line;overflow-wrap:anywhere}.lec li.now{background:var(--sel)}.lec li.fin span{font-weight:700;color:var(--ok)}
+@media(max-width:480px){.lec li{grid-template-columns:1fr;gap:2px}}
 .lv{display:inline-block;font-size:13px;font-weight:700;border:1px solid var(--board);color:var(--board);border-radius:4px;padding:0 6px;margin-right:8px}
 .qt{white-space:pre-line;overflow-wrap:anywhere}
 .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:8px;margin-top:10px}
@@ -1639,6 +1643,61 @@ Object.assign(DR,{
  u2(){const r=Math.random,d=RI(r,2,7)*(r()<.4?-1:1),a=RI(r,-5,20),p=RI(r,2,5),q=p+RI(r,3,6),T=k=>a+(k-1)*d,D=T(q)-T(p),c=a-d;const F=(d,c)=>`${mi(d)}n${c?sg(c):''}`;return{q:`等差數列的第 ${p} 項是 ${mi(T(p))}，第 ${q} 項是 ${mi(T(q))}，第 n 項怎麼寫？`,s:[{ask:`從第 ${p} 項到第 ${q} 項，走幾步？`,ans:String(q-p),o:shuf(opt(q-p,[q-p+1,q-p-1,q+p])),tip:`${q}−${p}＝${q-p} 步`},{ask:'公差是多少？',ans:mi(d),o:shuf(opt(mi(d),[mi(-d),mi(d+1),mi(D),mi(d-1)])),tip:`${mi(D)}÷${q-p}＝${mi(d)}`},{ask:'第 n 項怎麼寫？',ans:F(d,c),o:shuf(opt(F(d,c),[F(d,a),F(-d,c),F(d,c+1),F(d,c-1)])),tip:`代 n＝${p} 檢查：要等於 ${mi(T(p))}`}],full:`aₙ＝${F(d,c)}`}},
  u3(){const r=Math.random,p=RI(r,2,6),m=p+RI(r,3,8),q=2*m-p,v=RI(r,4,30);return{q:`等差數列中，a${sb(p)}＋a${sb(q)}＝${2*v}，a${sb(m)} 是多少？`,s:[{ask:'左邊兩項的下標和是多少？',ans:String(p+q),o:shuf(opt(p+q,[p+q+1,p+q-1,q-p])),tip:`${p}＋${q}＝${p+q}`},{ask:'可以換成哪兩項？',ans:`a${sb(m)}＋a${sb(m)}`,o:shuf([`a${sb(m)}＋a${sb(m)}`,`a${sb(p+q)}`,`a${sb(m-1)}＋a${sb(m)}`,`a${sb(m+1)}＋a${sb(m)}`]),tip:`兩項換兩項，下標和一樣是 ${p+q}`},{ask:`所以 a${sb(m)}＝？`,ans:String(v),o:shuf(opt(v,[2*v,v+1,v-1,v+2])),tip:`${2*v}÷2＝${v}`}],full:`a${sb(m)}＝${v}`}},
 });
+// ===== 數學進階（難度加強） =====
+const H=(u,t,tp,f,wk)=>({s:'ma',u,t,tp,lv:2,wk,f});
+Object.assign(GENS,{
+ hrange:H('M1','計算','m13',r=>{const a=RI(r,-60,-10),d=RI(r,3,9),L=RI(r,20,60),U=L+RI(r,60,200);let c=0,f=null,g=0;for(let x=a;x<=U;x+=d)if(x>=L){c++;if(f===null)f=x;g=x}
+  return{q:`等差數列 ${mi(a)}、${mi(a+d)}、${mi(a+2*d)}、……中，介於 ${L} 和 ${U} 之間（包含 ${L}、${U}）的項有幾個？`,a:[String(c)],un:'個',e:`先找範圍內的第一個和最後一個：${f} 是第 ${(f-a)/d+1} 項，${g} 是第 ${(g-a)/d+1} 項。\n個數＝（${g}−${f}）÷${d}＋1＝${c}`}},'u1'),
+ hrem:H('M1','應用題','m13',r=>{const[p,q]=[[3,4],[3,5],[4,5],[5,6],[4,7],[5,7],[3,7]][RI(r,0,6)],x=RI(r,1,p-1),y=RI(r,1,q-1),N=RI(r,15,50)*10,L=p*q,A=[];for(let n=1;n<=N;n++)if(n%p===x&&n%q===y)A.push(n);
+  return{q:`1 到 ${N} 的整數中，除以 ${p} 餘 ${x}，而且除以 ${q} 餘 ${y} 的數有幾個？`,a:[String(A.length)],un:'個',e:`第一個符合的是 ${A[0]}，之後每隔 [${p}, ${q}]＝${L} 出現一次，最後一個是 ${A[A.length-1]}。\n個數＝（${A[A.length-1]}−${A[0]}）÷${L}＋1＝${A.length}`}}),
+ hswap:H('M1','計算','m12',r=>{const m=RI(r,4,12),n=m+RI(r,3,12);let k;do{k=RI(r,15,45)}while(k===m||k===n);return{q:`等差數列的第 ${m} 項是 ${n}，第 ${n} 項是 ${m}，第 ${k} 項是多少？`,a:[String(m+n-k)],e:`公差＝（${m}−${n}）÷（${n}−${m}）＝−1。\n第 ${k} 項＝${n}＋（${k}−${m}）×(−1)＝${mi(m+n-k)}。\n所以第 ${m+n} 項一定是 0。`}},'u2'),
+ heq2:H('M2','計算','m22',r=>{const d=RI(r,2,6)*(r()<.4?-1:1),a=RI(r,-10,25),T=k=>a+(k-1)*d,p=RI(r,1,3),q=p+RI(r,2,5),s=RI(r,4,7),t=s+RI(r,3,7),A=T(p)+T(q),B=T(s)+T(t),df=s+t-p-q;if(df<=0)return GENS.heq2.f(r);const k=RI(r,15,30);
+  return{q:`等差數列中，a${sb(p)}＋a${sb(q)}＝${mi(A)}，a${sb(s)}＋a${sb(t)}＝${mi(B)}，a${sb(k)}＝？`,a:[String(T(k))],e:`兩式相減：下標和從 ${p+q} 變 ${s+t}，多了 ${df} 個公差＝${mi(B)}−${pa(A)}＝${mi(B-A)}，公差＝${mi(d)}。\n2a₁＋${p+q-2}×${pa(d)}＝${mi(A)}，a₁＝${mi(a)}。\na${sb(k)}＝${mi(a)}＋${k-1}×${pa(d)}＝${mi(T(k))}`}},'u3'),
+ hfour:H('M2','計算','m24',r=>{const k=RI(r,1,4),m=3*k+RI(r,1,12),P=(m-3*k)*(m+3*k);return{q:`四個正整數成等差數列，總和是 ${4*m}，最大數和最小數的乘積是 ${P}，最大的數是多少？`,a:[String(m+3*k)],e:`四個數設成 m−3k、m−k、m＋k、m＋3k，總和 4m＝${4*m}，m＝${m}。\n（${m}−3k）（${m}＋3k）＝${m*m}−9k²＝${P}，k²＝${k*k}，k＝${k}。\n最大＝${m}＋${3*k}＝${m+3*k}`}}),
+ htria:H('M2','計算','m24',r=>{const k=RI(r,2,15);return r()<.5?{q:`直角三角形的三邊長成等差數列，面積是 ${6*k*k}，周長是多少？`,a:[String(12*k)],e:`三邊一定是 3k、4k、5k。面積＝3k×4k÷2＝6k²＝${6*k*k}，k＝${k}。\n周長＝12k＝${12*k}`}:{q:`直角三角形的三邊長成等差數列，周長是 ${12*k}，面積是多少？`,a:[String(6*k*k)],e:`三邊是 3k、4k、5k，周長 12k＝${12*k}，k＝${k}。\n面積＝${3*k}×${4*k}÷2＝${6*k*k}`}}),
+ hsss:H('M3','計算','m36',r=>{const p=RI(r,4,10),a=RI(r,1,12),d=RI(r,1,5),A=sumSeq(a,d,p),B=sumSeq(a,d,2*p),C=sumSeq(a,d,3*p);return{q:`等差級數前 ${p} 項的和是 ${A}，前 ${2*p} 項的和是 ${B}，前 ${3*p} 項的和是多少？`,a:[String(C)],e:`每 ${p} 項分一段，每段的和也成等差：\n第一段 ${A}，第二段 ${B}−${A}＝${B-A}，第三段＝${B-A}＋（${B-A}−${A}）＝${C-B}。\n總和＝${B}＋${C-B}＝${C}`}}),
+ hratio:H('M3','計算','m36',r=>{let p,q,s,t;do{p=RI(r,1,6);q=RI(r,1,7);s=RI(r,1,6);t=RI(r,1,7)}while(p*t===q*s);const k=RI(r,4,12),n=2*k-1,L=(a,b)=>`（${a===1?'':a}n＋${b}）`;return{q:`兩個等差級數前 n 項和的比是 ${L(p,q)}：${L(s,t)}，第 ${k} 項的比值（前者÷後者）是多少？（可以用分數作答，例如 3/4）`,a:[fr(p*n+q,s*n+t)],e:`第 ${k} 項是前 ${n} 項的中間項，所以第 ${k} 項的比＝前 ${n} 項和的比。\nn 代 ${n}：（${p}×${n}＋${q}）／（${s}×${n}＋${t}）＝${p*n+q}/${s*n+t}＝${fr(p*n+q,s*n+t)}。\n不是代 n＝${k}！`}},'u4'),
+ habs:H('M3','計算','m36',r=>{const d=RI(r,2,6),z=RI(r,4,9),a=-(z-1)*d-RI(r,1,d-1),n=z+RI(r,5,12);let x=0,g=0;for(let i=0;i<n;i++){const v=a+i*d;x+=Math.abs(v);if(v<0)g+=v}const T=sumSeq(a,d,n);return{q:`等差數列 ${mi(a)}、${mi(a+d)}、${mi(a+2*d)}、……，前 ${n} 項的「絕對值」總和是多少？`,a:[String(x)],e:`前 ${z} 項是負數，之後是正數。\n負數的和＝${mi(g)}，正數的和＝${T-g}。\n負數取絕對值變正：${-g}＋${T-g}＝${x}`}},'u5'),
+ hmiss:H('M3','計算','m36',r=>{const n=RI(r,20,60),k=RI(r,1,n),X=n*(n+1)/2-k;return{q:`小華計算 1＋2＋3＋……＋n，不小心漏加了其中一個數，得到 ${X}。漏加的數是多少？`,a:[String(k)],e:`正確的和 n（n＋1）÷2 要比 ${X} 大一點點（最多大 n）。\nn＝${n} 時是 ${n*(n+1)/2}，${n*(n+1)/2}−${X}＝${k}。\n（n＝${n-1} 時只有 ${n*(n-1)/2}，不比 ${X} 大）`}}),
+ hrow:H('M3','應用題','m31',r=>{const n=RI(r,15,40),j=RI(r,2,n-1),x=n*(n-1)/2+j;return r()<.5?{q:`把正整數排成三角形：第 1 列 1；第 2 列 2、3；第 3 列 4、5、6；第 n 列有 n 個數。第 ${n} 列左邊數來第 ${j} 個數是多少？`,a:[String(x)],e:`前 ${n-1} 列共有 1＋2＋……＋${n-1}＝${n*(n-1)/2} 個數，再往後數 ${j} 個：${x}`}:{q:`把正整數排成三角形：第 1 列 1；第 2 列 2、3；第 3 列 4、5、6；第 n 列有 n 個數。${x} 排在第幾列？`,a:[String(n)],un:'列',e:`前 ${n-1} 列共 ${n*(n-1)/2} 個，前 ${n} 列共 ${n*(n+1)/2} 個。${x} 在兩者之間，所以在第 ${n} 列。`}}),
+ hmsum:H('M3','計算','m31',r=>{const k=RI(r,6,13),A=RI(r,5,15)*10,B=A+RI(r,10,30)*10,f=Math.ceil(A/k),g=Math.floor(B/k);let x=0;for(let i=A;i<=B;i++)if(i%k===0)x+=i;return{q:`${A} 到 ${B} 之間，所有 ${k} 的倍數總和是多少？（包含 ${A}、${B}）`,a:[String(x)],e:`第一個 ${k*f}，最後一個 ${k*g}，共 ${g}−${f}＋1＝${g-f+1} 個。\n（${k*f}＋${k*g}）×${g-f+1}÷2＝${x}`}},'u1'),
+ hor:H('M3','計算','m31',r=>{const[p,q]=[[2,3],[3,4],[3,5],[2,5],[4,5],[2,7]][RI(r,0,5)],N=p*q*RI(r,3,9),S=k=>k*(N/k)*(N/k+1)/2;let x=0;for(let i=1;i<=N;i++)if(i%p===0||i%q===0)x+=i;return{q:`1 到 ${N} 的整數中，「是 ${p} 的倍數或是 ${q} 的倍數」的數，總和是多少？`,a:[String(x)],e:`${p} 的倍數和＝${S(p)}，${q} 的倍數和＝${S(q)}。\n${p*q} 的倍數被算了兩次，要扣掉一次：${S(p*q)}。\n${S(p)}＋${S(q)}−${S(p*q)}＝${x}`}}),
+ hgrp:H('M3','計算','m36',r=>{const a=RI(r,3,20),g=RI(r,8,30);let x=0;for(let i=0;i<3*g;i++)x+=(i%3===2?-1:1)*(a+i);return{q:`${a}＋${a+1}−${a+2}＋${a+3}＋${a+4}−${a+5}＋……，照這個規律（加、加、減）算到第 ${3*g} 項，結果是多少？`,a:[String(x)],e:`每三項一組：第一組 ${a}＋${a+1}−${a+2}＝${a-1}，第二組＝${a+2}，每組多 3，共 ${g} 組。\n最後一組＝${a-1}＋${g-1}×3＝${a-1+3*(g-1)}。\n（${a-1}＋${a-1+3*(g-1)}）×${g}÷2＝${x}`}}),
+ hfindn:H('M3','計算','m36',r=>{const d=RI(r,2,6),a=RI(r,1,15),n=RI(r,9,22),S=sumSeq(a,d,n);return{q:`等差級數 ${a}＋${a+d}＋${a+2*d}＋……，加到第幾項時，和剛好是 ${S}？`,a:[String(n)],un:'項',e:`和＝n×[2×${a}＋（n−1）×${d}]÷2＝${S}，整理成 ${d}n²${sg(2*a-d)}n＝${2*S}。\nn＝${n}（另一個解是負數，不合）`}}),
+});
+MQ.push(...[
+['M1','計算','m12','等差數列的第 5 項是第 2 項的 3 倍，而且第 4 項是 10。第 10 項是多少？',{a:['34']},'設公差 d。a₂＝10−2d，a₅＝10＋d，10＋d＝3（10−2d），7d＝20 不是整數也沒關係：d＝20/7。','',2],
+['M1','觀念','m11','a、b、c 三數成等差數列。下列哪一組「不一定」成等差數列？',['a²、b²、c²','a＋5、b＋5、c＋5','−a、−b、−c','c、b、a'],'1、2、3 平方後 1、4、9 不是等差。反過來寫，公差變號，仍是等差。','',2],
+['M1','應用題','m13','一根 2 公尺長的木棍，從一端開始每 6 公分畫一條紅線，也從同一端開始每 8 公分畫一條藍線（端點不畫）。紅線和藍線重疊的地方有幾處？',{a:['8'],un:'處'},'[6, 8]＝24，24、48、……、192，200÷24＝8.3，所以有 8 處。','',2],
+['M1','應用題','m12','一個 5×5 的方格，每一橫列由左到右成公差相同的等差數列，每一直行由上到下也成公差相同的等差數列。第 3 列第 1 格是 13，第 5 列第 3 格是 15，第 5 列第 5 格是 11。第 1 列第 1 格是多少？',{a:['7']},'橫的公差＝（11−15）÷2＝−2，第 5 列第 1 格＝15＋4＝19。直的公差＝（19−13）÷2＝3，第 1 列第 1 格＝13−6＝7。','u2',2],
+['M1','應用題','m14','公路上從 15 公里處到 75 公里處，要再設 11 座路燈，連同兩端原有的路燈，每兩座間隔相等。從 15 公里處出發，遇到的第 8 座路燈（起點那座算第 1 座）在幾公里處？',{a:['50'],un:'公里'},'插入 11 座，有 12 段，每段 60÷12＝5。第 8 座走了 7 段：15＋35＝50。','u1',2],
+['M1','觀念','m12','等差數列的第 n 項是 50−3n。下列敘述何者「錯誤」？',['第 17 項是正數','第 16 項是正數','公差是 −3','首項是 47'],'第 17 項＝50−51＝−1，是負數。第 16 項＝2。','u2',2],
+['M2','計算','m24','凸多邊形的內角由小到大成等差數列，最小角 120 度，公差 5 度。這是幾邊形？',{a:['9'],un:'邊形'},'內角和（n−2）×180＝[240＋5（n−1）]×n÷2，整理得 n²−25n＋144＝0，n＝9 或 16。\nn＝16 時最大角 120＋75＝195 度，超過 180 度，不是凸多邊形，所以 n＝9。','',2],
+['M2','計算','m21','一元二次方程式 x²−10x＋k＝0 的兩根和 8 依序成等差數列（兩根在前，由小到大）。k＝？',{a:['24']},'設兩根 p、q，p＋q＝10，2q＝p＋8，解得 q＝6、p＝4，k＝4×6＝24。','u3',2],
+['M2','計算','m22','等差數列中 a₁＋a₄＋a₇＝39，a₂＋a₅＋a₈＝33。a₃＋a₆＋a₉＝？',{a:['27']},'三組的中間項 a₄＝13、a₅＝11，所以 a₆＝9，總和 27。三組的和本身也成等差：39、33、27。','u3',2],
+['M2','觀念','m22','等差數列中，a₅＋a₁₀＝a₃＋aₖ，k 是多少？（公差不是 0）',['12','8','15','2'],'兩項換兩項，下標和相等：5＋10＝3＋k，k＝12。','u3'],
+['M2','計算','m24','四個數成等差數列，其中有兩個數的和是 14，是任兩數和中最小的；另有兩個數的和是 18，是第二小的。最大的數是多少？',{a:['17']},'設四數 a＜b＜c＜e。最小的和 a＋b＝14，第二小 a＋c＝18，所以公差 c−b＝4。a＋（a＋4）＝14，a＝5，四數 5、9、13、17。','',2],
+['M3','計算','m33','等差級數前 n 項的和是 n²＋3n。第幾項是 60？',{a:['29'],un:'項'},'第 n 項＝Sₙ−Sₙ₋₁＝2n＋2＝60，n＝29。','u5',2],
+['M3','計算','m35','等差級數的前 8 項和，等於前 15 項和（首項是正數）。加到第幾項時，和會最大？只會有「一項是 0」以外的情形嗎？請填使和最大的「最小」項數。',{a:['11'],un:'項'},'S₁₅−S₈＝a₉＋……＋a₁₅＝7×a₁₂＝0，a₁₂＝0。前 11 項都是正數，加到第 11 項最大（加上第 12 項的 0 也一樣）。','u5',2],
+['M3','計算','m31','兩個等差級數都有 20 項，甲的首項是 3、公差是 4；乙的首項是 7、公差是 4。乙的和比甲的和多多少？',{a:['80']},'每一項都多 4，共 20 項，4×20＝80，不必算出兩個總和。','',2],
+['M3','應用題','m31','一疊圓木堆成梯形，最上層 5 根，每往下一層多 1 根，總共有 110 根。一共有幾層？',{a:['11'],un:'層'},'n×[10＋（n−1）]÷2＝110，n²＋9n−220＝0，（n−11）（n＋20）＝0，n＝11。','',2],
+['M3','應用題','m31','12 個人聚會，每兩個人都握手一次。一共握手幾次？',{a:['66'],un:'次'},'第 1 人和 11 人握，第 2 人再和 10 人握……：11＋10＋……＋1＝（11＋1）×11÷2＝66。','',2],
+['M3','應用題','m35','熱水瓶工廠第 1 天做 40 個，之後每天比前一天多做 3 個；訂單是第 1 天 70 個，之後每天少 2 個。到第幾天，累計的產量會「第一次」不少於累計的訂單？',{a:['13'],un:'天'},'每天的差（產量−訂單）＝−30、−25、−20、……，公差 5。前 n 天的和＝n（−60＋5（n−1））÷2≥0，n−1≥12，n＝13。','u5',2],
+['M3','觀念','m36','等差級數前 10 項的和是 30，前 20 項的和是 100。第 21 項加到第 30 項的和是多少？',['110','170','70','210'],'每 10 項一段：30、70、110，也成等差數列。170＋40＝210 是前 30 項的和，要看清楚問什麼。','',2],
+]);
+// 可整除的版本
+{const x=MQ.find(x=>x[3].startsWith('等差數列的第 5 項是第 2 項'));x[3]='等差數列的第 5 項是第 2 項的 3 倍，而且第 8 項是 27。第 10 項是多少？';x[4]={a:['35']};x[5]='設公差 d。a₅＝a₂＋3d＝3a₂，所以 a₂＝1.5d。a₈＝a₂＋6d＝7.5d＝27，d＝3.6。\n第 10 項＝27＋2×3.6＝34.2';x[4]={a:['34.2']}}
+{const x=MQ.find(x=>x[3].startsWith('等差級數的前 8 項和'));x[3]='等差級數的首項是正數，而且前 8 項的和等於前 15 項的和。第幾項是 0？';x[4]={a:['12'],un:'項'};x[5]='S₁₅−S₈＝a₉＋a₁₀＋……＋a₁₅＝0，共 7 項，正中間是 a₁₂，所以 7×a₁₂＝0，a₁₂＝0。\n因此加到第 11 項（或第 12 項）時和最大。'}
+MN.push(
+['m24','M2','進階：設未知數的技巧',[['三數：{m−d、m、m＋d}','和 ＝3m，馬上求出 m',''],['四數：{m−3k、m−k、m＋k、m＋3k}','和 ＝4m，公差是 2k',''],['直角三角形三邊成等差：{3k、4k、5k}','周長 12k，面積 6k²，斜邊上的高 12k/5','']],['對稱地設，加起來未知數就會抵消','多邊形、三角形的題目，算完要檢查答案合不合理（內角小於 180 度）'],['hfour','htria','m3n']],
+['m36','M3','進階：級數的幾個技巧',[['分段和也成等差：{Sₚ、S₂ₚ−Sₚ、S₃ₚ−S₂ₚ}','前 10 項 30、前 20 項 100 → 30、70、110',''],['第 k 項的比 ＝ 前 {2k−1} 項和的比','求第 7 項的比，n 代 13',''],['絕對值的和：正負分開算','負數和變號，再加正數和',''],['有規律的加減：{幾項一組}','10＋11−12＋13＋14−15… 每組多 3','']],['漏加、多加一個數：先估計正確的和最接近哪一個','解出兩個 n 時，兩個都要代回去檢查'],['hsss','hratio','habs','hmiss','hgrp','hfindn']]);
+RD.push(['ma','M3','摺紙星星的計畫','　　小晴要做一串掛飾送給外婆。她在第 1 天摺了 4 顆星星，之後每一天都比前一天多摺 3 顆。妹妹從第 4 天才開始幫忙，第一次摺了 10 顆，之後每天也都比前一天多摺 1 顆。\n　　她們把星星串成許多條，每條的星星數量都不同：第 1 條 5 顆、第 2 條 7 顆、第 3 條 9 顆……，每一條比前一條多 2 顆。',[
+ ['第 10 天，小晴和妹妹兩人一共摺了幾顆？',['47 顆','50 顆','44 顆','31 顆'],'小晴：4＋9×3＝31。妹妹第 10 天是她的第 7 天：10＋6＝16。合計 47。','m12'],
+ ['從第 1 天到第 10 天，小晴自己一共摺了幾顆？',['175 顆','310 顆','155 顆','190 顆'],'（4＋31）×10÷2＝175。','m31'],
+ ['到第 10 天結束，兩人合計摺了幾顆？',['266 顆','335 顆','250 顆','282 顆'],'妹妹摺了 7 天：（10＋16）×7÷2＝91。175＋91＝266。','m31'],
+ ['用這 266 顆星星，最多可以完整串好幾條？',['14 條','15 條','13 條','16 條'],'前 n 條要 n（n＋4）顆。14×18＝252，15×19＝285，所以最多 14 條。','m36'],
+ ['串好之後會剩下幾顆？',['14 顆','19 顆','0 顆','5 顆'],'266−252＝14。','m36']],1]);
+for(const[k,i]of Object.entries({hsss:0,hratio:1,habs:2,hgrp:3,hfour:1,htria:2}))GENS[k].ki=i;
 
 // ===== 折線圖 =====
 function chart(o){const W=300,H=210,L=46,B=36,T=28,R=34,X=v=>+(L+v/o.xm*(W-L-R)).toFixed(1),y0=o.y0||0,Y=v=>+(H-B-(v-y0)/(o.ym-y0)*(H-B-T)).toFixed(1);let s='';
@@ -1932,7 +1991,7 @@ EN_G.forEach(([u,q,o,e])=>add({s:'en',u,t:'文法',q,o,e}));
 EN_F.forEach(([u,q,a,e])=>add({s:'en',u,t:'文法',q,a,e}));
 EN_R.forEach(([u,title,text,qs])=>{const p='p'+hash(title);PASS[p]={title,text,u,s:'en',ids:[]};
  qs.forEach(([q,o,e])=>{add({s:'en',u,t:'閱讀',p,q,o,e},title+q);PASS[p].ids.push('en-'+hash(title+q))})});
-const getQ=id=>{if(Q[id])return Q[id];const[,k,seed]=id.split(':');const g=GENS[k];if(!g)return null;const q={id,s:g.s,u:g.u,t:g.t,tp:g.tp,wk:g.wk,lv:g.lv,...g.f(rng(+seed))};if(!q.tp)q.tp=topicOf(q);return q};
+const getQ=id=>{if(Q[id])return Q[id];const[,k,seed]=id.split(':');const g=GENS[k];if(!g)return null;const q={id,s:g.s,u:g.u,t:g.t,tp:g.tp,wk:g.wk,lv:g.lv,ki:g.ki,...g.f(rng(+seed))};if(!q.tp)q.tp=topicOf(q);return q};
 
 Object.values(Q).forEach(q=>{if(q.t==='文法')q.tp=topicOf(q)});
 EN_W.forEach(([wk,u,q,o,e,tp])=>add({s:'en',u,t:tp?'文法':'單字',q,...(o.a?{a:o.a}:{o}),e,tp:tp||undefined,wk},wk+q+(o.a?'':o[0])));
@@ -2149,6 +2208,64 @@ function inkClick(d){
  if(d.fix!==undefined){regrade(+d.i,d.fix==='1');return true}
  return false}
 
+// ===== 語音講解＋逐步解題 =====
+const SUBD=s=>s.replace(/[₀-₉]/g,c=>c.charCodeAt(0)-8320).replace(/ₙ/g,'n').replace(/ₖ/g,'k').replace(/ₚ/g,'p').replace(/ₘ/g,'m').replace(/₋/g,'減').replace(/₊/g,'加');
+const spk=(t,math)=>{t=t.replace(/[{}]/g,'').replace(/[ㄅ-ㄩˊˇˋ˙]+/g,' ');
+ if(math)t=t.replace(/卡／公克·°C/g,'').replace(/\[(\d+), ?(\d+)\]/g,'$1和$2的最小公倍數').replace(/（最小公倍數）/g,'').replace(/(\d)：(?=\d+(?:[：、，。；）\s的]|$))/g,'$1比').replace(/(\d)：/g,'$1，').replace(/幾 ?°C/g,'攝氏幾度').replace(/幾 ?°F/g,'華氏幾度').replace(/²/g,'平方').replace(/√(\d+)/g,'根號$1').replace(/ΔT/g,'溫差')
+  .replace(/(^|[（(＝=＋+×÷、，。：:；\s＞＜→])[−-](\d)/g,'$1負$2').replace(/(負?[\d.]+) ?°C/g,'攝氏$1度').replace(/(負?[\d.]+) ?°F/g,'華氏$1度').replace(/°C/g,'攝氏').replace(/°F/g,'華氏').replace(/ ?°([XYG])/g,'度$1').replace(/℃/g,'度')
+  .replace(/([aST])([₀-₉ₙₖₚₘ₋₊]+)/g,(m,a,b)=>a+' '+SUBD(b)+' ').replace(/[₀-₉ₙₖₚₘ₋₊]+/g,SUBD)
+  .replace(/（([^（）]+)）[\/／]（([^（）]+)）/g,'$2分之$1').replace(/(\d+)k?[\/／](\d+)/g,'$2分之$1').replace(/×/g,'乘以').replace(/÷/g,'除以').replace(/[＝=]/g,'等於').replace(/[＋+]/g,'加').replace(/−/g,'減').replace(/[＞>]/g,'大於').replace(/[＜<]/g,'小於').replace(/≥/g,'大於或等於').replace(/≒/g,'大約等於').replace(/…+/g,'，一直到，');
+ return t.replace(/[「」『』〈〉《》]/g,'').replace(/[（）()]/g,'，').replace(/→/g,'，').replace(/[＿_]{2,}/g,'空格').replace(/，+/g,'，').replace(/，(?=乘以|除以|等於|加|減|。|？)/g,'').replace(/(乘以|除以|等於|加|減)，/g,'$1').replace(/^，|，$/g,'').trim()};
+// 一題拆成幾個步驟 [標題, 顯示文字, 唸的文字]
+const lecSteps=(q,it)=>{
+ const M=q.s==='ma'||q.s==='sc',n=NOTES.find(x=>x[0]===q.tp),L=[],add=(h,t,s)=>L.push([h,t,s===undefined?spk(t,M):s]);
+ const ask=(q.q.replace(/\n（[^）]*）\s*$/,'').split(/\n|。(?!」)/).map(x=>x.trim()).filter(Boolean).filter(x=>/[？?]/.test(x)).pop()||q.q).trim();
+ if(q.h)add('題目',q.q,'寫出這個字：'+q.q.replace(/「[ㄅ-ㄩˊˇˋ˙]+」/g,q.h).replace(/（.*?）/g,''));
+ else if(q.z)add('題目',q.q,'標出引號裡這個字的讀音：'+spk(q.q));
+ else add('題目在問',ask);
+ const ki=q.ki!==undefined?q.ki:/^m(24|36)$/.test(q.tp||'')?-1:undefined;
+ if(n&&q.s!=='zh'&&ki!==-1){const r=ki!==undefined?n[3][ki]:n[3].find(x=>/\{/.test(x[0]))||n[3][0];add('用到的觀念',n[2]+'：'+r[0].replace(/[{}]/g,''))}
+ const P=q.e.split('\n').flatMap(x=>x.split(/(?<=。)(?!」|』|$)/)).map(x=>x.trim()).filter(Boolean);let k=0;
+ P.forEach(x=>add(M?`解題 ${++k}`:`說明 ${++k}`,x));
+ const A=it&&it.c||(q.a?q.a[0]:(q.o||q.mk())[0]),sh=M?mi(A)+(q.un?' '+q.un:''):A;
+ add('答案',sh,(q.h?`答案是，${(q.w||A)}。`:q.z?'答案寫在畫面上，跟著唸：'+(q.w.slice(1).replace(/（.*?）/g,'').replace(/[「」]/g,''))+'。':'所以答案是：'+spk(sh,M)+'。'));
+ return L};
+const noteSteps=n=>{const M=['ma','sc'].includes(SUB(n[1])),L=[['重點',n[2],spk(n[2],M)]];n[3].forEach((r,i)=>L.push([`第 ${i+1} 點`,r.slice(0,2).filter(Boolean).join('\n例：').replace(/[{}]/g,''),spk(r[0]+'。'+(r[1]?'例如：'+r[1]:''),M)+(r[2]?'。'+r[2]:'')]));n[4].forEach(x=>L.push(['提醒',x.replace(/[{}]/g,''),spk(x.replace(/✓/g,'正確').replace(/✗/g,'錯誤'),M)]));return L};
+const LEC={tok:0,box:null,L:[],i:0,on:false,en:false,rate:1};
+try{LEC.rate=+localStorage.getItem('g8quiz.rate')||1}catch(e){}
+const canSay='speechSynthesis'in window;
+const voice=l=>{const V=speechSynthesis.getVoices();return V.find(v=>v.lang.replace('_','-')===l)||V.find(v=>v.lang.slice(0,2)===l.slice(0,2)&&!(l==='zh-TW'&&/HK|yue/i.test(v.lang)))};
+// 英文科：中文用中文語音、英文用英文語音
+const runs=(t,en)=>{if(!en)return[['zh-TW',t]];const o=[];let p=0;const re=/[A-Za-z$][A-Za-z0-9$'’,.!?\-]*(?:[ ]+[A-Za-z0-9$'’][A-Za-z0-9$'’,.!?\-]*)*/g;for(const m of t.matchAll(re)){if(m.index>p)o.push(['zh-TW',t.slice(p,m.index)]);o.push(['en-US',m[0]]);p=m.index+m[0].length}if(p<t.length)o.push(['zh-TW',t.slice(p)]);return o.map(x=>[x[0],x[0]==='zh-TW'?x[1].replace(/[+＋]/g,'加').replace(/[=＝]/g,'等於'):x[1]]).filter(x=>/[\u4e00-\u9fffA-Za-z0-9]/.test(x[1]))};
+function lecStop(){LEC.tok++;LEC.on=false;clearTimeout(LEC.t);if(canSay&&(speechSynthesis.speaking||speechSynthesis.pending))speechSynthesis.cancel()}
+function lecDraw(){const b=LEC.box;if(!b||!b.isConnected)return;const L=LEC.L,i=LEC.i,end=i>=L.length-1;
+ b.innerHTML=`<ol>${L.slice(0,i+1).map((s,j)=>`<li class="${j===i?'now':''} ${s[0]==='答案'?'fin':''}"><b>${esc(s[0])}</b><span>${esc(s[1])}</span></li>`).join('')}</ol><div class="row">${canSay?`<button class="btn ${LEC.on?'':'main'}" data-lc="${LEC.on?'stop':'play'}">${LEC.on?'停止':end?'重聽一次':'繼續聽'}</button>`:''}${end?'':'<button class="btn" data-lc="next">下一步</button><button class="btn" data-lc="all">全部顯示</button>'}<button class="btn" data-lc="rate">語速：${({.8:'慢',1:'正常',1.25:'快'})[LEC.rate]}</button><button class="btn" data-lc="close">關閉</button></div><p class="sub" role="status">${LEC.msg||''}</p>`}
+function lecSay(){const s=LEC.L[LEC.i],tok=++LEC.tok,R=runs(s[2],LEC.en);let k=0,started=false;LEC.on=true;LEC.msg='';lecDraw();
+ const li=LEC.box.querySelector('.now');if(li)li.scrollIntoView({block:'nearest',behavior:'smooth'});
+ const step=()=>{if(tok!==LEC.tok)return;if(!LEC.box||!LEC.box.isConnected)return lecStop();
+  if(k>=R.length){if(LEC.i>=LEC.L.length-1){LEC.on=false;lecDraw()}else LEC.t=setTimeout(()=>{if(tok===LEC.tok){LEC.i++;lecSay()}},350);return}
+  const[l,t]=R[k++],u=new SpeechSynthesisUtterance(t),v=voice(l);u.lang=l;if(v)u.voice=v;u.rate=LEC.rate*(l==='en-US'?.9:1);let fin=false;
+  const done=()=>{if(fin)return;fin=true;clearTimeout(LEC.t);step()};
+  u.onstart=()=>{started=true};u.onend=done;u.onerror=e=>{if(tok!==LEC.tok)return;if(e.error==='interrupted'||e.error==='canceled')return;fin=true;clearTimeout(LEC.t);LEC.on=false;LEC.msg='這台裝置唸不出來，可以按「下一步」自己看。';lecDraw()};
+  LEC.u=u;speechSynthesis.speak(u);
+  LEC.t=setTimeout(()=>{if(tok!==LEC.tok||fin)return;if(!started){lecStop();LEC.msg='沒有聲音？請確認音量，或按「下一步」自己看。';lecDraw()}else done()},started?t.length*420/LEC.rate+6000:Math.max(6000,t.length*420/LEC.rate+6000))};
+ step()}
+function lecOpen(host,L,en,play){lecStop();if(LEC.box&&LEC.box.isConnected&&LEC.box!==host)LEC.box.innerHTML='';Object.assign(LEC,{box:host,L,en,i:0,msg:''});play&&canSay?lecSay():lecDraw()}
+const lecBtns=k=>`<div class="lecb">${canSay?`<button class="say" data-lec="${k}" data-p="1">語音講解</button>`:''}<button class="say" data-lec="${k}">一步一步看</button></div><div class="lec" data-box="${k}"></div>`;
+function lecClick(d){
+ if(d.lec!==undefined){const[t,x]=[d.lec[0],d.lec.slice(2)],host=document.querySelector(`[data-box="${CSS.escape(d.lec)}"]`);
+  if(t==='n'){const n=NOTES.find(y=>y[0]===x);lecOpen(host,noteSteps(n),SUB(n[1])==='en',!!d.p)}
+  else{const it=t==='i'?S.cur.items[x]:null,q=getQ(it?it.id:x);lecOpen(host,lecSteps(q,it),q.s==='en',!!d.p)}return true}
+ if(d.lc){const c=d.lc;if(c==='play'){if(LEC.i>=LEC.L.length-1)LEC.i=0;lecSay()}
+  else if(c==='stop'){lecStop();lecDraw()}
+  else if(c==='next'){lecStop();LEC.i++;lecDraw()}
+  else if(c==='all'){lecStop();LEC.i=LEC.L.length-1;lecDraw()}
+  else if(c==='rate'){LEC.rate=LEC.rate===1?1.25:LEC.rate===1.25?.8:1;try{localStorage.setItem('g8quiz.rate',LEC.rate)}catch(e){}if(LEC.on){lecStop();lecSay()}else lecDraw()}
+  else{lecStop();LEC.box.innerHTML='';LEC.box=null}return true}
+ return false}
+if(canSay)speechSynthesis.getVoices();
+addEventListener('pagehide',lecStop);
+
 // ===== 畫面 =====
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const qh=s=>esc(s).replace(/【(.+?)】/g,'<u>$1</u>');
@@ -2199,7 +2316,7 @@ exam(){
   else b=`<div class="opts">${it.o.map((o,j)=>{const L='ABCD'[j];
    if(!d)return`<button class="opt ${it.v===o?'sel':''}" aria-pressed="${it.v===o}" data-i="${i}" data-j="${j}"><i>(${L})</i><span>${esc(o)}</span></button>`;
    const g=o===it.c,x=it.v===o&&!g;return`<div class="opt ${g?'good':x?'bad':''}"><i>(${L})</i><span>${esc(o)}</span>${g?'<em>正解</em>':x?'<em>你選的</em>':''}</div>`}).join('')}</div>${d&&!answered(it)?'<div class="ans">沒有作答</div>':''}`;
-  h+=`<div class="q" id="q${i}"><div class="no">${i+1}.${mark}</div><div><div class="qt" lang="${q.s==='en'?'en':'zh-Hant'}">${q.lv?'<span class="lv">進階</span>':''}${qh(q.q)}${q.say?` <button class="say" data-say="${esc(q.say)}">聽發音</button>`:''}</div>${q.fig||''}${b}${d?`<div class="exp">${esc(q.e)}${it.grad?'\n連續答對兩次，已從錯題本移除。':''}${q.w&&q.s==='en'?` <button class="say" data-say="${esc(q.w)}">聽發音</button>`:''}${q.tp?` <button class="say" data-note="${q.tp}">看重點</button>`:''}</div>`:''}</div></div>`});
+  h+=`<div class="q" id="q${i}"><div class="no">${i+1}.${mark}</div><div><div class="qt" lang="${q.s==='en'?'en':'zh-Hant'}">${q.lv?'<span class="lv">進階</span>':''}${qh(q.q)}${q.say?` <button class="say" data-say="${esc(q.say)}">聽發音</button>`:''}</div>${q.fig||''}${b}${d?`<div class="exp">${esc(q.e)}${it.grad?'\n連續答對兩次，已從錯題本移除。':''}${q.w&&q.s==='en'?` <button class="say" data-say="${esc(q.w)}">聽發音</button>`:''}${q.tp?` <button class="say" data-note="${q.tp}">看重點</button>`:''}</div>${lecBtns('i-'+i)}`:''}</div></div>`});
  const bad=c.items.filter(i=>!i.r).length,un=c.items.filter(i=>i.un).length;
  return`<div class="paper"><div class="ph"><div><h1>${esc(c.title)}</h1><div class="sub">${d?`答對 ${c.ok} 題，答錯 ${bad} 題`:`共 ${c.items.length} 題，寫完按「交卷」才會對答案`}</div></div>${d?`<div class="score" aria-label="${c.score} 分">${c.score}</div>`:''}</div>
  ${d&&bad?`<div class="row"><label class="chip"><input type="checkbox" id="ow" ${onlyWrong?'checked':''}><span>只看錯的</span></label><span class="sub">錯題已經自動存進錯題本</span></div>`:''}
@@ -2229,7 +2346,7 @@ note(k){
  return noteHead(u)+`
  ${weak.length?`<div class="note"><b>最需要複習的重點</b>${weak.map(n=>`<div class="row"><span>${US(n[1])}　${n[2]}（錯題本有 ${cnt[n[0]]} 題）</span><button class="btn" data-tp="${n[0]}">練習</button></div>`).join('')}</div>`:''}
  <h2>${sub==='en'?'文法':'重點'}</h2><ol class="toc">${ns.map(n=>`<li><a href="#" data-jump="${n[0]}">${n[2]}</a></li>`).join('')}</ol>
- ${ns.map((n,i)=>`<section class="n" id="n-${n[0]}"><h3>${i+1}. ${n[2]}</h3>${cnt[n[0]]?`<div class="hit">錯題本有 ${cnt[n[0]]} 題</div>`:''}<dl>${n[3].map(r=>`<dt>${key(r[0])}</dt><dd>${key(r[1])}${sub==='en'?` <button class="say" data-say="${esc(r[1].replace(/[=—]/g,'. '))}">聽</button>`:''}${r[2]?`<br><span class="sub">${esc(r[2])}</span>`:''}</dd>`).join('')}</dl><ul class="tip">${n[4].map(x=>`<li>${key(x)}</li>`).join('')}</ul><div class="row"><button class="btn" data-tp="${n[0]}">練習這個重點</button></div></section>`).join('')}
+ ${ns.map((n,i)=>`<section class="n" id="n-${n[0]}"><h3>${i+1}. ${n[2]}</h3>${cnt[n[0]]?`<div class="hit">錯題本有 ${cnt[n[0]]} 題</div>`:''}<dl>${n[3].map(r=>`<dt>${key(r[0])}</dt><dd>${key(r[1])}${sub==='en'?` <button class="say" data-say="${esc(r[1].replace(/[=—]/g,'. '))}">聽</button>`:''}${r[2]?`<br><span class="sub">${esc(r[2])}</span>`:''}</dd>`).join('')}</dl><ul class="tip">${n[4].map(x=>`<li>${key(x)}</li>`).join('')}</ul><div class="row"><button class="btn" data-tp="${n[0]}">練習這個重點</button></div>${lecBtns('n-'+n[0])}</section>`).join('')}
  ${wordTable(u,vw)}`},
 wrong(){
  const all=wrongIds(),ss=[...new Set(all.map(i=>getQ(i).s))],ids=wf?all.filter(i=>getQ(i).t===wf):all,ts=[...new Set(all.map(i=>getQ(i).t))];
@@ -2238,7 +2355,7 @@ wrong(){
  <div class="row">${ts.length>1?['',...ts].map(t=>`<label class="chip"><input type="radio" name="wf" value="${t}" ${wf===t?'checked':''}><span>${t||'全部'}</span></label>`).join(''):''}</div>
  <div class="row"><button class="btn main" data-act="redo">練習${ids.length>20?'最常錯的 20 題':`這 ${ids.length} 題`}</button>${ids.length>20?`<button class="btn" data-act="redoall">全部練習（${ids.length} 題）</button>`:''}</div>
  ${ids.map(id=>{const q=getQ(id),w=S.wrong[id],a=q.a?q.a[0]:q.o?q.o[0]:q.mk()[0];
- return`<div class="w"><div class="sub">${SUBJ[q.s].n}　${US(q.u)}　${q.t}${q.p?'　'+esc(PASS[q.p].title):''}　錯 ${w.n} 次${w.k?`，已答對 ${w.k} 次`:''}</div><div class="qt">${qh(q.q)}</div>${q.fig||''}<details><summary>看答案</summary><div class="ans">${w.v?(q.h?`上次寫：${inkSvg(w.v,'sm')}`:`上次寫：<s>${esc(w.v)}</s><br>`):''}正確答案：<b>${esc(q.un?mi(a)+' '+q.un:a)}</b></div><div class="exp">${esc(q.e)}</div></details></div>`}).join('')}`},
+ return`<div class="w"><div class="sub">${SUBJ[q.s].n}　${US(q.u)}　${q.t}${q.p?'　'+esc(PASS[q.p].title):''}　錯 ${w.n} 次${w.k?`，已答對 ${w.k} 次`:''}</div><div class="qt">${qh(q.q)}</div>${q.fig||''}<details><summary>看答案</summary><div class="ans">${w.v?(q.h?`上次寫：${inkSvg(w.v,'sm')}`:`上次寫：<s>${esc(w.v)}</s><br>`):''}正確答案：<b>${esc(q.un?mi(a)+' '+q.un:a)}</b></div><div class="exp">${esc(q.e)}</div>${lecBtns('q-'+id)}</details></div>`}).join('')}`},
 log(){
  return`<h1>成績紀錄</h1>${S.hist.length?`<div class="tw"><table><tr><th>時間</th><th>考卷</th><th>答對</th><th>分數</th></tr>${S.hist.slice(0,60).map(h=>`<tr><td>${date(h.ts)}</td><td>${esc(h.title)}</td><td>${h.ok}／${h.n}</td><td><b>${h.score}</b></td></tr>`).join('')}</table></div>`:'<p>還沒有成績。交卷後會自動記錄。</p>'}
  ${syHtml()}
@@ -2251,6 +2368,7 @@ function foot(v){
  else h=`<span></span>${c.items.some(i=>!i.r)?'<button class="btn" data-act="redobad">重考錯的</button>':''}<button class="btn" data-act="again">同一份再考</button><button class="btn main" data-go="${SUBJ[c.s]?'set-'+c.s:'home'}">出新考卷</button>`}
  $('#foot').innerHTML=h?`<div class="foot"><div>${saveOk?'':'<span>這個瀏覽器無法儲存紀錄</span>'}${h}</div></div>`:''}
 function render(top=true){
+ lecStop();LEC.box=null;
  const h=location.hash.slice(1)||'home',[v,k]=h.startsWith('join=')?['join']:h.split('-');
  document.querySelectorAll('.bar [data-v]').forEach(a=>a.hidden=!authed);if(!authed){$('#m').innerHTML=loginHtml();$('#foot').innerHTML='';return}
  $('#m').innerHTML=v==='join'?joinHtml():(V[v]||V.home)(k);foot(v);if(v==='exam')initInk();
@@ -2279,7 +2397,7 @@ const ACT={...SYACT,
 let jump='';
 document.addEventListener('click',e=>{const j=e.target.closest('[data-jump]');if(j){e.preventDefault();$('#n-'+j.dataset.jump).scrollIntoView();return}
  if(e.target.classList.contains('cv'))return e.target.classList.toggle('show');
- const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(inkClick(d))return;
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(inkClick(d)||lecClick(d))return;
  if(d.say)return say(d.say);if(d.tp)return practice(d.tp);
  if(d.note){jump=d.note;return go('note-'+NOTES.find(n=>n[0]===d.note)[1])}if(d.go)return go(d.go);if(d.act)return ACT[d.act](b);
  if(d.dr!==undefined){const s=dr.cur.s[dr.i],o=s.o[d.dr];

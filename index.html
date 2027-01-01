@@ -16,7 +16,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #e0a4
 header{background:var(--board);color:var(--chalk)}
 .bar{max-width:860px;margin:auto;padding:10px 16px;display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center}
 .bar a{color:var(--chalk);text-decoration:none;padding:7px 2px;border-bottom:2px solid transparent}
-.bar a.on{border-color:#f2d16b}
+.bar a[hidden]{display:none}.bar a.on{border-color:#f2d16b}
 .bar .home{font:700 22px var(--kai);margin-right:auto}
 main{max-width:860px;margin:auto;padding:22px 16px 130px}
 h1,h2{font-family:var(--kai);line-height:1.3;margin:0}
@@ -816,6 +816,67 @@ load();
 const MASTER=2;
 const wrongIds=s=>Object.keys(S.wrong).filter(id=>{const q=getQ(id);return q&&(!s||q.s===s)}).sort((a,b)=>S.wrong[b].n-S.wrong[a].n||S.wrong[b].ts-S.wrong[a].ts);
 
+// ===== 登入（只擋一般訪客；網頁原始碼是公開的，不是真正的安全機制） =====
+const AHASH='6fff768cd7a88599ba18fd02d1bf6353a3f7769094fa154e7278fe541ca1894c',AKEY='g8quiz.auth';
+let authed=false,loginMsg='';try{authed=localStorage.getItem(AKEY)===AHASH}catch(e){}
+const loginHash=async(u,p)=>{const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(u.trim().toLowerCase()+'\n'+p.trim()),'PBKDF2',false,['deriveBits']);
+ const b=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode('g8quiz-login-v1'),iterations:200000},k,256);return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')};
+const loginHtml=()=>`<form class="paper" id="login" style="max-width:420px;margin:6vh auto 0"><h1>登入</h1><p><label for="lu">帳號</label><input class="fill" style="margin-top:4px" id="lu" autocomplete="username" autocapitalize="none" spellcheck="false" required></p><p><label for="lp">密碼</label><input class="fill" style="margin-top:4px" id="lp" type="password" autocomplete="current-password" required></p>${loginMsg?`<p class="note" role="alert">${loginMsg}</p>`:''}<div class="row"><button class="btn main" type="submit">登入</button></div></form>`;
+document.addEventListener('submit',async e=>{if(e.target.id!=='login')return;e.preventDefault();const u=$('#lu').value,p=$('#lp').value;
+ let ok=false;try{ok=await loginHash(u,p)===AHASH;loginMsg=ok?'':'帳號或密碼不對，再試一次。'}catch(x){loginMsg='請用 https 開頭的網址打開這個網頁再登入。'}
+ if(ok){authed=true;try{localStorage.setItem(AKEY,AHASH)}catch(x){}render();sync()}else{render();$('#lu').value=u;$('#lp').focus()}});
+
+// ===== 跨裝置同步（Firebase Realtime Database REST，不需要 SDK） =====
+const SKEY='g8quiz.sync';let SY=null,syMsg='',syBusy=false,syAgain=false;
+try{SY=JSON.parse(localStorage.getItem(SKEY))}catch(e){}
+const saveSY=()=>{try{SY?localStorage.setItem(SKEY,JSON.stringify(SY)):localStorage.removeItem(SKEY)}catch(e){}};
+const dbHost=s=>{const m=String(s).trim().match(/^(?:https:\/\/)?([a-z0-9-]+(?:\.[a-z0-9-]+)?\.(?:firebaseio\.com|firebasedatabase\.app))(?:\/.*)?$/i);return m?m[1].toLowerCase():null};
+const okCode=c=>/^[a-z2-7]{26}$/.test(c||'');
+const newCode=()=>[...crypto.getRandomValues(new Uint8Array(26))].map(b=>'abcdefghijklmnopqrstuvwxyz234567'[b&31]).join('');
+const syLink=()=>location.href.split('#')[0]+'#join='+SY.host+'~'+SY.code;
+// 合併兩份紀錄：同一題取最新的狀態，成績取聯集
+function merge(a,b){
+ const clr=Math.max(a.clr||0,b.clr||0),o={stat:{},wrong:{},gone:{},hist:[],best:{},clr},t=w=>w.u||w.ts||0;
+ for(const x of[a,b]){
+  if((x.clr||0)===clr){
+   for(const k in x.stat||{}){const p=o.stat[k]||[0,0],q=x.stat[k];o.stat[k]=[Math.max(p[0],q[0]),Math.max(p[1],q[1])]}
+   for(const k in x.best||{})o.best[k]=Math.max(o.best[k]||0,x.best[k])}
+  for(const k in x.gone||{})if(x.gone[k]>clr)o.gone[k]=Math.max(o.gone[k]||0,x.gone[k]);
+  for(const k in x.wrong||{}){const w=x.wrong[k];if(t(w)>clr&&(!o.wrong[k]||t(w)>t(o.wrong[k])))o.wrong[k]=w}}
+ for(const k in o.gone){if(o.wrong[k]){if(t(o.wrong[k])>o.gone[k])delete o.gone[k];else delete o.wrong[k]}if(o.gone[k]<Date.now()-180*864e5)delete o.gone[k]}
+ const h={};for(const x of[a,b])for(const r of x.hist||[])if((r.a||r.ts)>clr&&(!h[r.ts]||(r.a||0)>(h[r.ts].a||0)))h[r.ts]=r;
+ o.hist=Object.values(h).sort((x,y)=>y.ts-x.ts).slice(0,300);return o}
+const sorted=v=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,sorted(v[k])])):Array.isArray(v)?v.map(sorted):v;
+const pack=s=>JSON.stringify(sorted(merge(s,{})));
+const redraw=()=>{const v=(location.hash.slice(1)||'home').split('-')[0];if(['home','wrong','log'].includes(v)&&document.activeElement.id!=='syurl')render(false)};
+async function sync(){
+ if(!SY||!authed)return;if(syBusy){syAgain=true;return}
+ syBusy=true;const me=SY,url=`https://${me.host}/r/${me.code}.json`;
+ const call=async o=>{const c=new AbortController(),tm=setTimeout(()=>c.abort(),12000);try{const r=await fetch(url,{...o,signal:c.signal,cache:'no-store'});if(!r.ok)throw r.status;return await r.json()}finally{clearTimeout(tm)}};
+ try{
+  const raw=await call({});let far={};if(typeof raw==='string')far=JSON.parse(raw);
+  if(SY!==me)return;
+  const before=pack(S);Object.assign(S,merge(S,far));save();const now=pack(S);
+  if(raw!==now)await call({method:'PUT',body:JSON.stringify(now)});
+  if(SY===me){me.last=Date.now();saveSY();syMsg=''}
+  if(before!==now||syMsg===''){redraw()}
+ }catch(e){if(SY===me){syMsg=e===401||e===403?'資料庫拒絕存取，請檢查 Firebase 的規則（Rules）有沒有貼上並按 Publish。':e===404?'找不到資料庫，請檢查網址。':'目前連不上，紀錄仍存在這台裝置，之後會自動再試。';redraw()}}
+ finally{syBusy=false;if(syAgain){syAgain=false;sync()}}}
+addEventListener('online',sync);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
+const syHtml=()=>SY?`<h2>跨裝置同步</h2><p>已開啟。${SY.last?`上次同步：${date(SY.last)}`:'還沒同步成功'}</p>${syMsg?`<p class="note" role="status">${syMsg}</p>`:''}
+ <div class="row"><button class="btn main" data-act="synow">立即同步</button><button class="btn" data-act="sycopy">複製同步連結</button><button class="btn" data-act="systop">這台停止同步</button></div>
+ <p>在另一台裝置打開下面的連結，就會共用同一份錯題本。拿到連結的人都能看到和修改紀錄，只傳給家人。</p><input class="fill" id="sylink" readonly value="${esc(syLink())}" aria-label="同步連結">`
+ :`<h2>跨裝置同步</h2><p>貼上 Firebase 的資料庫網址，電腦和手機就能共用錯題和成績。另一台已經設定好的話，直接在這台打開它的同步連結就行。</p>
+ <input class="fill" id="syurl" placeholder="https://xxxx.firebasedatabase.app" aria-label="資料庫網址" autocomplete="off" spellcheck="false"><div class="row"><button class="btn main" data-act="systart">開始同步</button></div>${syMsg?`<p class="note" role="status">${syMsg}</p>`:''}`;
+const joinInfo=()=>{const m=location.hash.match(/^#join=([^~]+)~(\w+)$/),h=m&&dbHost(m[1]);return h&&okCode(m[2])?{host:h,code:m[2]}:null};
+const joinHtml=()=>joinInfo()?`<h1>在這台裝置同步練習紀錄？</h1><p>加入後，這台的錯題和成績會跟其他裝置合併，之後自動保持一致。</p><div class="row"><button class="btn main" data-act="syjoin">加入同步</button><button class="btn" data-go="home">不要</button></div>`:`<h1>這個同步連結不完整</h1><p>請回到原本的裝置，在「成績」頁重新複製一次。</p>`;
+const SYACT={
+ systart(){const h=dbHost($('#syurl').value);if(!h){syMsg='網址格式不對，結尾應該是 firebasedatabase.app 或 firebaseio.com。';return render(false)}SY={host:h,code:newCode()};saveSY();syMsg='同步中…';render(false);sync()},
+ synow(){syMsg='同步中…';render(false);sync()},
+ systop(){SY=null;saveSY();syMsg='這台已停止同步，原本的紀錄還在。';render(false)},
+ syjoin(){SY=joinInfo();saveSY();syMsg='同步中…';go('log');sync()},
+ sycopy(b){const i=$('#sylink'),ok=()=>{b.textContent='已複製'};const old=()=>{i.select();document.execCommand('copy')&&ok()};navigator.clipboard?navigator.clipboard.writeText(i.value).then(ok,old):old()}};
+
 // ===== 出題 =====
 const rank=id=>{const st=S.stat[id]||[0,0];return(st[0]+st[1])+(S.wrong[id]?-1.5:0)+Math.random()*1.5};
 function compose(s,us,ts,n){
@@ -867,11 +928,11 @@ function submit(){
  c.items.forEach(it=>{const r=it.r=right(it);if(r)ok++;
   if(Q[it.id]){const st=S.stat[it.id]=S.stat[it.id]||[0,0];st[r?0:1]++}
   const w=S.wrong[it.id];
-  if(!r)S.wrong[it.id]={n:(w?w.n:0)+1,k:0,ts:Date.now(),v:it.v||''};
-  else if(w&&++w.k>=MASTER){delete S.wrong[it.id];it.grad=true}});
+  if(!r){S.wrong[it.id]={n:(w?w.n:0)+1,k:0,ts:Date.now(),u:Date.now(),v:it.v||''};if(S.gone)delete S.gone[it.id]}
+  else if(w){w.u=Date.now();if(++w.k>=MASTER){delete S.wrong[it.id];(S.gone=S.gone||{})[it.id]=Date.now();it.grad=true}}});
  c.done=true;c.ok=ok;c.score=Math.round(ok/c.items.length*100);
  S.hist.unshift({ts:Date.now(),s:c.s,title:c.title,ok,n:c.items.length,score:c.score});S.hist=S.hist.slice(0,300);
- save();go('exam')}
+ save();go('exam');sync()}
 
 // ===== 畫面 =====
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -953,8 +1014,9 @@ wrong(){
  return`<div class="w"><div class="sub">${SUBJ[q.s].n}　${q.u}　${q.t}${q.p?'　'+esc(PASS[q.p].title):''}　錯 ${w.n} 次${w.k?`，已答對 ${w.k} 次`:''}</div><div class="qt">${qh(q.q)}</div><details><summary>看答案</summary><div class="ans">${w.v?`上次寫：<s>${esc(w.v)}</s><br>`:''}正確答案：<b>${esc(a)}</b></div><div class="exp">${esc(q.e)}</div></details></div>`}).join('')}`},
 log(){
  return`<h1>成績紀錄</h1>${S.hist.length?`<div class="tw"><table><tr><th>時間</th><th>考卷</th><th>答對</th><th>分數</th></tr>${S.hist.slice(0,60).map(h=>`<tr><td>${date(h.ts)}</td><td>${esc(h.title)}</td><td>${h.ok}／${h.n}</td><td><b>${h.score}</b></td></tr>`).join('')}</table></div>`:'<p>還沒有成績。交卷後會自動記錄。</p>'}
- <h2>備份</h2><p>錯題和成績存在這台裝置的瀏覽器裡。要換手機或電腦時，先下載備份，再到新裝置匯入。</p>
- <div class="row"><button class="btn" data-act="export">下載備份</button><button class="btn" data-act="import">匯入備份</button><button class="btn warn" data-act="${msg==='clear'?'clear2':'clear'}">${msg==='clear'?'確定全部清除？再按一次':'清除全部紀錄'}</button></div>${msg&&msg!=='clear'?`<p class="note" role="status">${esc(msg)}</p>`:''}<input type="file" id="imp" accept=".json,application/json" hidden>`}};
+ ${syHtml()}
+ <h2>備份</h2><p>把紀錄存成檔案。匯入時會跟這台現有的紀錄合併。</p>
+ <div class="row"><button class="btn" data-act="export">下載備份</button><button class="btn" data-act="import">匯入備份</button><button class="btn warn" data-act="${msg==='clear'?'clear2':'clear'}">${msg==='clear'?(SY?'所有同步裝置都會清除，再按一次':'確定全部清除？再按一次'):'清除全部紀錄'}</button></div>${msg&&msg!=='clear'?`<p class="note" role="status">${esc(msg)}</p>`:''}<h2>登出</h2><p>登出後紀錄還在，重新登入就看得到。</p><div class="row"><button class="btn" data-act="logout">登出這台裝置</button></div><input type="file" id="imp" accept=".json,application/json" hidden>`}};
 function foot(v){
  const c=S.cur;let h='';
  if(v==='exam'&&c){if(!c.done){const a=c.items.filter(answered).length,l=c.items.length-a;
@@ -962,13 +1024,15 @@ function foot(v){
  else h=`<span></span>${c.items.some(i=>!i.r)?'<button class="btn" data-act="redobad">重考錯的</button>':''}<button class="btn" data-act="again">同一份再考</button><button class="btn main" data-go="${SUBJ[c.s]?'set-'+c.s:'home'}">出新考卷</button>`}
  $('#foot').innerHTML=h?`<div class="foot"><div>${saveOk?'':'<span>這個瀏覽器無法儲存紀錄</span>'}${h}</div></div>`:''}
 function render(top=true){
- const h=location.hash.slice(1)||'home',[v,k]=h.split('-');
- $('#m').innerHTML=(V[v]||V.home)(k);foot(v);
+ const h=location.hash.slice(1)||'home',[v,k]=h.startsWith('join=')?['join']:h.split('-');
+ document.querySelectorAll('.bar [data-v]').forEach(a=>a.hidden=!authed);if(!authed){$('#m').innerHTML=loginHtml();$('#foot').innerHTML='';return}
+ $('#m').innerHTML=v==='join'?joinHtml():(V[v]||V.home)(k);foot(v);
  document.querySelectorAll('[data-v]').forEach(a=>{const on=a.dataset.v===v||(a.dataset.v==='home'&&v==='set')||(a.dataset.v==='weak'&&v==='drill');a.classList.toggle('on',on);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
  if(top)scrollTo(0,0);if(v==='note'&&jump){$('#n-'+jump).scrollIntoView();jump=''}}
 addEventListener('hashchange',()=>{askSubmit=false;msg='';onlyWrong=false;render()});
 const say=t=>{if(!('speechSynthesis'in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.85;speechSynthesis.speak(u)};
-const ACT={
+const ACT={...SYACT,
+ logout(){authed=false;loginMsg='';try{localStorage.removeItem(AKEY)}catch(e){}go('home')},
  drnext(){const q=dr.cur.q;let n;do n=DR[dr.k]();while(n.q===q);Object.assign(dr,{cur:n,i:0,bad:false,pick:[]});render()},
  new(b){const s=b.dataset.s;start(compose(s,cfg.u,cfg.t,cfg.n),`${SUBJ[s].n}練習卷　${cfg.u.join('、')}`,s)},
  submit(){const l=S.cur.items.findIndex(i=>!answered(i));if(l<0)return submit();askSubmit=true;foot('exam')},
@@ -981,7 +1045,7 @@ const ACT={
  export(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='練習紀錄備份.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1e3)},
  import(){$('#imp').click()},
  clear(){msg='clear';render(false)},
- clear2(){S={stat:{},wrong:{},hist:[],cur:null,best:{}};dr=null;save();msg='已清除全部紀錄。';render(false)}};
+ clear2(){S={stat:{},wrong:{},gone:{},hist:[],cur:null,best:{},clr:Date.now()};dr=null;save();sync();msg='已清除全部紀錄。';render(false)}};
 let jump='';
 document.addEventListener('click',e=>{const j=e.target.closest('[data-jump]');if(j){e.preventDefault();$('#n-'+j.dataset.jump).scrollIntoView();return}
  if(e.target.classList.contains('cv'))return e.target.classList.toggle('show');
@@ -989,19 +1053,20 @@ document.addEventListener('click',e=>{const j=e.target.closest('[data-jump]');if
  if(d.say)return say(d.say);if(d.tp)return practice(d.tp);
  if(d.note){jump=d.note;return go('note-'+NOTES.find(n=>n[0]===d.note)[1])}if(d.go)return go(d.go);if(d.act)return ACT[d.act](b);
  if(d.dr!==undefined){const s=dr.cur.s[dr.i],o=s.o[d.dr];
-  if(o===s.ans){dr.i++;if(dr.i===dr.cur.s.length){if(!dr.bad){dr.run++;S.best=S.best||{};S.best[dr.k]=Math.max(S.best[dr.k]||0,dr.run);save()}else dr.run=0}}
+  if(o===s.ans){dr.i++;if(dr.i===dr.cur.s.length){if(!dr.bad){dr.run++;S.best=S.best||{};S.best[dr.k]=Math.max(S.best[dr.k]||0,dr.run);save();if(S.best[dr.k]===dr.run)sync()}else dr.run=0}}
   else{(dr.pick[dr.i]=dr.pick[dr.i]||[]).push(o);dr.bad=true}
   render(false);$('#st'+dr.i).scrollIntoView({block:'nearest'});const f=$('#st'+dr.i+' button:not(:disabled)');if(f)f.focus({preventScroll:true});return}
  if(d.j!==undefined){const it=S.cur.items[d.i];it.v=it.o[d.j];save();b.parentNode.querySelectorAll('.opt').forEach(x=>{const on=x===b;x.classList.toggle('sel',on);x.setAttribute('aria-pressed',on)});foot('exam')}});
-document.addEventListener('input',e=>{if(e.target.classList.contains('fill')){S.cur.items[e.target.dataset.i].v=e.target.value.trim();save();foot('exam')}});
+document.addEventListener('input',e=>{if(e.target.classList.contains('fill')&&e.target.dataset.i){S.cur.items[e.target.dataset.i].v=e.target.value.trim();save();foot('exam')}});
 document.addEventListener('change',e=>{const t=e.target;
  if(t.name==='cover'){cover=t.value;$('#vt').className='vt '+cover;document.querySelectorAll('.cv.show').forEach(x=>x.classList.remove('show'))}
  if(t.id==='ow'){onlyWrong=t.checked;render(false)}
  if(t.name==='wf'){wf=t.value;render(false)}
  if(t.name==='u'||t.name==='t'){cfg[t.name]=[...document.querySelectorAll(`[name=${t.name}]:checked`)].map(x=>x.value);render(false)}
  if(t.name==='n')cfg.n=+t.value;
- if(t.id==='imp'&&t.files[0])t.files[0].text().then(x=>{const d=JSON.parse(x);if(!d||typeof d.wrong!=='object'||!d.wrong||!Array.isArray(d.hist))throw 0;S={best:d.best||{},stat:d.stat||{},wrong:d.wrong,hist:d.hist,cur:d.cur||null};save();msg='匯入完成。'}).catch(()=>{msg='這個檔案不是練習紀錄備份，沒有匯入。'}).then(()=>render(false))});
-render();
+ if(t.id==='imp'&&t.files[0])t.files[0].text().then(x=>{const d=JSON.parse(x);if(!d||typeof d.wrong!=='object'||!d.wrong||!Array.isArray(d.hist))throw 0;const c=S.clr||0,nw=Date.now(),W={};for(const k in d.wrong){const w=d.wrong[k];W[k]=(w.u||w.ts||0)>c?w:{...w,u:nw}}
+  Object.assign(S,merge(S,{...d,clr:c,wrong:W,hist:d.hist.map(h=>(h.a||h.ts)>c?h:{...h,a:nw})}));save();sync();msg='匯入完成。'}).catch(()=>{msg='這個檔案不是練習紀錄備份，沒有匯入。'}).then(()=>render(false))});
+render();sync();
 </script>
 </body>
 </html>

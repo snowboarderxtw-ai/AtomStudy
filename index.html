@@ -109,10 +109,11 @@ th{font-size:15px;color:var(--sub)}
 .w .qt{font-size:16px}
 .note{background:var(--sel);border:1px solid #d9bd52;border-radius:6px;padding:10px 14px;margin:12px 0}
 @media(max-width:560px){.paper{padding:18px 14px}.q{grid-template-columns:34px minmax(0,1fr)}.score{font-size:46px}h1{font-size:25px}.mark{left:-11px}.bar .home{width:100%}.bar{gap:4px 11px}.bar a{font-size:16px}.vt td,.vt th{padding:9px 6px}}
+.days{display:grid;grid-template-columns:max-content minmax(0,1fr) 5.5em;gap:8px 14px;align-items:center;margin:16px 0}.days i{display:block;height:16px;min-width:2px;background:var(--board);border-radius:3px}.days span{font-variant-numeric:tabular-nums}@media(max-width:560px){.bar{gap:4px 9px}.bar a:not(.home){font-size:15px;padding-left:0;padding-right:0}}
 </style>
 </head>
 <body>
-<header><nav class="bar"><a class="home" href="#home">國二各科練習卷</a><a href="#home" data-v="home">選科目</a><a href="#note" data-v="note">重點整理</a><a href="#weak" data-v="weak">別搞混</a><a href="#wrong" data-v="wrong">錯題本</a><a href="#log" data-v="log">成績</a></nav></header>
+<header><nav class="bar"><a class="home" href="#home">國二各科練習卷</a><a href="#home" data-v="home">選科目</a><a href="#note" data-v="note">重點整理</a><a href="#weak" data-v="weak">別搞混</a><a href="#wrong" data-v="wrong">錯題本</a><a href="#log" data-v="log">成績</a><a href="#read" data-v="read">閱讀歷程</a></nav></header>
 <main id="m"></main>
 <div id="foot"></div>
 <script>
@@ -1308,7 +1309,7 @@ const RD=[
 
 // ===== 科目設定：之後加入新科目，把題目放進對應科目即可 =====
 const SUBJ={
- zh:{n:'國文',d:'期末考 L7～L10',u:{C7:'L7 張釋之執法',C8:'L8 找尋失落的水源',C9:'L9 一棵開花的樹',C10:'L10 畫的哀傷',GU:'典故成語',WY:'文言文 11～15 篇',YW:'語文常識',F1:'考古題：字詞和課文',F2:'考古題：典故和語文常識',F3:'考古題：閱讀題組'},t:['字形','字音','字義詞語','文言翻譯','成語典故','文意理解','語文常識','閱讀']},
+ zh:{n:'國文',d:'期末考 L7～L10',u:{C7:'L7 張釋之執法',C8:'L8 找尋失落的水源',C9:'L9 一棵開花的樹',C10:'L10 畫的哀傷',GU:'典故成語',WY:'文言文 11～15 篇',YW:'語文常識',F1:'復旦114一上第三次：字詞和課文',F2:'復旦114一上第三次：典故和語文常識',F3:'復旦114一上第三次：閱讀題組'},t:['字形','字音','字義詞語','文言翻譯','成語典故','文意理解','語文常識','閱讀']},
  en:{n:'英文',d:'二上 L5、L6',u:{L5:'L5 交通與問路',L6:'L6 購物與未來式'},t:['單字','文法','閱讀']},
  ma:{n:'數學',d:'期末考 數列與級數',u:{M1:'1-1 等差數列',M2:'1-1 等差中項',M3:'1-2 等差級數'},t:['觀念','計算','應用題','閱讀']},
  sc:{n:'理化',d:'期末考 第 5、6 章',u:{T1:'5-1 溫度計',T2:'5-2 熱量與比熱',T3:'5-3 熱與物質變化',T4:'5-4 熱的傳播',E1:'6-1 元素與化合物',E2:'6-2 常見元素'},t:['觀念','計算','圖表判讀','閱讀']},
@@ -2692,7 +2693,7 @@ RD.forEach(([s,u,title,text,qs,lv])=>{const p='p'+hash(title);PASS[p]={title,tex
 // ===== 考試範圍：每次月考一筆。新增月考時，在最後面加一筆，並把該次的課別代號放進 u =====
 const EXAMS=[
  {id:'8a3',g:'二上',n:'第三次月考',u:{zh:['C7','C8','C9','C10','GU','WY','YW'],en:['L5','L6'],ma:['M1','M2','M3'],sc:['T1','T2','T3','T4','E1','E2'],hi:['H5','H6'],ge:['G5','G6'],ci:['V5','V6']}},
- {id:'p1',g:'',n:'復旦考古題（國一）',past:1,u:{zh:['F1','F2','F3']}}, // past：考古題，獨立一類，不會自動切過去
+ {id:'p1',g:'',n:'復旦考古題　114 學年 一上第三次月考',past:1,u:{zh:['F1','F2','F3']}}, // past：考古題，獨立一類，不會自動切過去
 ];
 const LASTX=EXAMS.filter(x=>!x.past).pop().id;
 // 還沒加入題庫的月考，只顯示名稱
@@ -2782,9 +2783,9 @@ function readMerge(a,b,clr){const o={};for(const x of[a,b])for(const k in x||{})
  const K=Object.keys(o);if(K.length>600)K.sort((x,y)=>o[y].t-o[x].t).slice(600).forEach(k=>delete o[k]);return o}
 // 比較表和別搞混的內容會隨月考範圍改變，所以分開記
 const xs=()=>'~'+scope.ids.join('+');
-// 現在在讀哪一頁；沒有就回傳空字串
+// 現在在哪一頁；看重點、寫考卷、檢討、錯題本都記。沒有就回傳空字串
 function readKey(){if(!authed||DEV.off)return'';const[v,k]=(location.hash.slice(1)||'home').split('-');
- if(v==='note')return'note-'+(k==='cmp'+sub?k+xs():k&&SUBJ[sub].u[k]?k:units(sub)[0]);if(v==='weak')return'weak-'+sub+xs();if(v==='drill'&&DR[k])return'drill-'+k;return''}
+ if(v==='note')return'note-'+(k==='cmp'+sub?k+xs():k&&SUBJ[sub].u[k]?k:units(sub)[0]);if(v==='weak')return'weak-'+sub+xs();if(v==='drill'&&DR[k])return'drill-'+k;if(v==='exam'&&S.cur)return(S.cur.done?'rev-':'exam-')+S.cur.s;if(v==='wrong'&&Object.keys(S.wrong).length)return'wrong-all';return''}
 // 時間先放在「待確認」，有滑動或點按才算數；超過 RIDLE 秒沒動作，那段時間整段不算
 const RD0={k:'',sec:0,wait:0,ws:[],dw:[],m:0,n:0,mv:0};
 const binsNow=()=>{const b=$('#m').getBoundingClientRect(),H=b.height||1,o=[];for(let i=0;i<RBIN;i++){const y=b.top+H*(i+.5)/RBIN;if(y>=0&&y<=innerHeight)o.push(i)}return o};
@@ -2808,20 +2809,24 @@ addEventListener('pointermove',x=>{if(!x.isTrusted||x.pointerType!=='mouse')retu
 addEventListener('hashchange',readTick);addEventListener('pagehide',()=>readFlush());
 document.addEventListener('visibilitychange',()=>{RD0.wait=0;RD0.ws=[];if(document.hidden)readSync()});
 
-const readInfo=k=>{const[v,x]=k.split('~')[0].split('-');if(v==='weak')return SUBJ[x]&&{s:x,n:'別搞混'};if(v==='drill'){const w=WEAK.find(w=>w.id===x);return w&&{s:w.s||'en',n:'一步一步練　'+w.n}}
+const readInfo=k=>{const[v,x]=k.split('~')[0].split('-');if(v==='exam'||v==='rev')return{s:SUBJ[x]?x:'',n:v==='exam'?'寫考卷':'檢討考卷',u:1};if(v==='wrong')return{s:'',n:'錯題本',u:1};if(v==='weak')return SUBJ[x]&&{s:x,n:'別搞混'};if(v==='drill'){const w=WEAK.find(w=>w.id===x);return w&&{s:w.s||'en',n:'一步一步練　'+w.n}}
  if(x.startsWith('cmp'))return{s:x.slice(3),n:'重點整理　比較表'};const s=Object.keys(SUBJ).find(s=>(SUBJ[s].u||{})[x]);return s&&{s,n:'重點整理　'+SUBJ[s].u[x]}};
 const readState=m=>{const p=rpct(m);return p>=90?'<b class="rok">看完了</b>':p>=10?`看了 ${p}%`:'<span class="rno">只是翻過</span>'};
+let rdN=7;
 function readHtml(){
- const R=Object.entries(S.read||{}).map(([id,r])=>{const[d,k]=id.split('|');return{...r,day:d,k,i:readInfo(k)}}).filter(r=>r.i),now=Date.now(),td=dayOf(now),wk=new Set([...Array(7)].map((_,i)=>dayOf(now-i*864e5)));
- const sum=a=>a.reduce((x,r)=>x+r.s,0),W=R.filter(r=>wk.has(r.day)),T=R.filter(r=>r.day===td),days=[...new Set(R.map(r=>r.day))].sort().reverse().slice(0,14);
- const wd=d=>{const x=new Date(d+'T12:00');return`${x.getMonth()+1}月${x.getDate()}日（${'日一二三四五六'[x.getDay()]}）${d===td?'　今天':''}`},hm=t=>{const x=new Date(t);return`${x.getHours()}:${String(x.getMinutes()).padStart(2,'0')}`};
- const A={};R.forEach(r=>{const a=A[r.k]=A[r.k]||{s:0,m:0,t:0};a.s+=r.s;a.m|=r.m;a.t=Math.max(a.t,r.t)});
- const rows=k=>[...units(k).filter(u=>NOTES.some(n=>n[1]===u)||TB[u]).map(u=>['note-'+u,SUBJ[k].u[u]]),...(COMP.some(c=>cSub(c)===k&&cIn(c))?[['note-cmp'+k+xs(),'比較表']]:[]),...(WEAK.some(w=>(w.s||'en')===k&&wIn(w))?[['weak-'+k+xs(),'別搞混']]:[])];
- return`<p><b>今天讀了 ${T.length?mins(sum(T)):'0 分鐘'}</b>，最近 7 天有 ${new Set(W.map(r=>r.day)).size} 天在讀，共 ${W.length?mins(sum(W)):'0 分鐘'}。</p>
- ${days.length?days.map((d,i)=>{const L=R.filter(r=>r.day===d).sort((a,b)=>b.t-a.t);return`<details class="fold" ${i<2?'open':''}><summary>${wd(d)}<span>共 ${mins(sum(L))}</span></summary><div class="tw"><table><tr><th>時間</th><th>讀了什麼</th><th>多久</th><th>滑動點按</th><th>看到哪裡</th><th>裝置</th></tr>${L.map(r=>`<tr><td>${hm(r.f)}</td><td><b>${SUBJ[r.i.s].n}</b>　${r.i.n}</td><td>${mins(r.s)}</td><td>${r.n?r.n+' 次':''}</td><td>${r.k.startsWith('drill')?'':readState(r.m)}</td><td>${esc(r.d||'')}</td></tr>`).join('')}</table></div></details>`}).join(''):'<p>還沒有紀錄。打開「重點整理」或「別搞混」來讀，就會自動記下來。</p>'}
- <h2>哪些還沒讀</h2>${Object.keys(SUBJ).filter(has).map(k=>{const L=rows(k),n=L.filter(([x])=>!A[x]).length;return L.length?`<details class="fold sm"><summary>${SUBJ[k].n}<span>${n?`${L.length} 項裡有 ${n} 項還沒讀`:'都讀過了'}</span></summary><div class="tw"><table>${L.map(([x,l])=>`<tr><td>${l}</td><td>${A[x]?readState(A[x].m):'<span class="rno">還沒讀</span>'}</td><td>${A[x]?'共 '+mins(A[x].s):''}</td><td>${A[x]?date(A[x].t):''}</td></tr>`).join('')}</table></div></details>`:''}).join('')}
- <p class="sub" style="margin-top:22px">有滑動或點按才會計時。超過 ${RIDLE/60} 分鐘沒有動作，那段時間整段不算。畫面停在同一個地方至少 ${RDWELL} 秒，才算看過那一段。</p>
- <h2>這台裝置</h2>${DEV.off?'<p>這台裝置目前不會記錄閱讀。</p><div class="row"><button class="btn" data-act="rdon">重新開始記錄</button></div>':'<p>家長自己用的裝置可以關掉記錄，才不會算成孩子讀的。需要管理密碼。</p><div class="row"><button class="btn" data-act="rdoff">這台不要記錄</button></div>'}${admHtml()}`}
+ const R=Object.entries(S.read||{}).map(([id,r])=>{const[d,k]=id.split('|');return{...r,day:d,k,i:readInfo(k)}}).filter(r=>r.i),now=Date.now(),td=dayOf(now),noon=new Date(td+'T12:00').getTime();
+ const days=[...Array(rdN)].map((_,i)=>dayOf(noon-i*864e5)),by=d=>R.filter(r=>r.day===d),sum=a=>a.reduce((x,r)=>x+r.s,0),ex=d=>S.hist.filter(h=>dayOf(h.ts)===d),top=Math.max(600,...days.map(d=>sum(by(d)))),all=days.flatMap(by),H=days.flatMap(ex);
+ const wd=d=>{const x=new Date(d+'T12:00');return`${x.getMonth()+1}/${x.getDate()}（${'日一二三四五六'[x.getDay()]}）`},hm=t=>{const x=new Date(t);return`${x.getHours()}:${String(x.getMinutes()).padStart(2,'0')}`};
+ const A={};R.filter(r=>!r.i.u).forEach(r=>{const a=A[r.k]=A[r.k]||{s:0,m:0,t:0};a.s+=r.s;a.m|=r.m;a.t=Math.max(a.t,r.t)});
+ const rows=k=>[/*RX*/...units(k).filter(u=>NOTES.some(n=>n[1]===u)||TB[u]).map(u=>['note-'+u,SUBJ[k].u[u]]),...(COMP.some(c=>cSub(c)===k&&cIn(c))?[['note-cmp'+k+xs(),'比較表']]:[]),...(WEAK.some(w=>(w.s||'en')===k&&wIn(w))?[['weak-'+k+xs(),'別搞混']]:[])];
+ const act=days.filter(d=>by(d).length||ex(d).length),sy=!SY?'<p class="note"><b>這台還沒開啟同步</b>，只看得到這台裝置的紀錄。請到「成績」頁加入同步。</p>':syMsg?`<p class="note" role="status">${syMsg}</p>`:`<p class="sub">${SY.last?`上次同步：${date(SY.last)}`:'同步中…'}</p>`;
+ return`<h1>閱讀歷程</h1>${sy}<div class="row">${[[1,'今天'],[7,'最近 7 天'],[30,'最近 30 天']].map(([n,x])=>`<label class="chip"><input type="radio" name="rd" value="${n}" ${rdN===n?'checked':''}><span>${x}</span></label>`).join('')}${SY?'<button class="btn" data-act="synow">更新</button>':''}</div>
+ <div class="big">${all.length||H.length?`真的在用 ${mins(sum(all))}，看重點 ${mins(sum(all.filter(r=>!r.i.u)))}，交了 ${H.length} 份考卷`:'這段時間沒有紀錄'}</div>
+ ${rdN>1?`<div class="days">${days.map(d=>{const s=sum(by(d));return`<span>${wd(d)}</span><span><i style="width:${Math.round(s/top*100)}%${s?'':';background:var(--line)'}"></i></span><span>${s?mins(s):'沒有'}</span>`}).join('')}</div>`:''}
+ ${act.map((d,n)=>`<details class="fold" ${n<2?'open':''}><summary>${wd(d)}<span>${by(d).length?'共 '+mins(sum(by(d))):''}</span></summary><div class="tw"><table><tr><th>時間</th><th>內容</th><th>多久</th><th>結果</th></tr>${[...by(d).map(r=>[r.t,`<tr><td>${hm(r.f)}</td><td>${r.i.s?`<b>${SUBJ[r.i.s].n}</b>　`:''}${r.i.n}</td><td>${mins(r.s)}</td><td>${r.i.u||r.k.startsWith('drill')?`<span class="sub">操作 ${r.n||0} 次</span>`:readState(r.m)}</td></tr>`]),...ex(d).map(h=>[h.ts,`<tr><td>${hm(h.ts)}</td><td>交卷：${esc(h.title)}</td><td></td><td><b>${h.score} 分</b>（${h.ok}／${h.n}）</td></tr>`])].sort((a,b)=>b[0]-a[0]).map(x=>x[1]).join('')}</table></div></details>`).join('')}
+ <h2>重點讀了沒</h2>${scopeTag()}${Object.keys(SUBJ).filter(has).map(k=>{const L=rows(k),n=L.filter(([x])=>!A[x]).length;return L.length?`<details class="fold sm"><summary>${SUBJ[k].n}<span>${n?`${L.length} 項裡有 ${n} 項還沒讀`:'都讀過了'}</span></summary><div class="tw"><table>${L.map(([x,l])=>`<tr><td>${l}</td><td>${A[x]?readState(A[x].m):'<span class="rno">還沒讀</span>'}</td><td>${A[x]?'共 '+mins(A[x].s):''}</td><td>${A[x]?date(A[x].t):''}</td></tr>`).join('')}</table></div></details>`:''}).join('')}
+ <p class="sub" style="margin-top:22px">有滑動、點按或作答才會計時。超過 ${RIDLE/60} 分鐘沒有動作，那段時間整段不算。畫面停在同一個地方至少 ${RDWELL} 秒，才算看過那一段。</p>
+ <h2>這台裝置</h2>${DEV.off?'<p>這台裝置目前不會記錄。</p><div class="row"><button class="btn" data-act="rdon">重新開始記錄</button></div>':'<p>家長自己用的裝置可以關掉記錄，才不會算成孩子讀的。需要管理密碼。</p><div class="row"><button class="btn" data-act="rdoff">這台不要記錄</button></div>'}${admHtml()}`}
 
 // ===== 跨裝置同步（Firebase Realtime Database REST，不需要 SDK） =====
 const SKEY='g8quiz.sync';let SY=null,syMsg='',syBusy=false,syAgain=false;
@@ -2846,7 +2851,7 @@ function merge(a,b){
  o.hist=Object.values(h).sort((x,y)=>y.ts-x.ts).slice(0,300);o.read=readMerge(a.read,b.read,clr);return o}
 const sorted=v=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,sorted(v[k])])):Array.isArray(v)?v.map(sorted):v;
 const pack=s=>JSON.stringify(sorted(merge(s,{})));
-const redraw=()=>{const v=(location.hash.slice(1)||'home').split('-')[0];if(['home','wrong','log'].includes(v)&&!['syurl','admpw'].includes(document.activeElement.id))render(false)};
+const redraw=()=>{const v=(location.hash.slice(1)||'home').split('-')[0];if(['home','wrong','log','read'].includes(v)&&!['syurl','admpw'].includes(document.activeElement.id))render(false)};
 async function sync(){
  if(!SY||!authed)return;if(syBusy){syAgain=true;return}
  syBusy=true;const me=SY,url=`https://${me.host}/r/${me.code}.json`;
@@ -3149,11 +3154,11 @@ wrong(){
  <details class="allq"><summary>全部題目（${ids.length}）</summary>
  ${ids.map(id=>{const q=getQ(id),w=S.wrong[id],a=q.a?q.a[0]:q.o?q.o[0]:q.mk()[0];
  return`<div class="w"><div class="sub">${SUBJ[q.s].n}　${US(q.u)}　${q.t}${q.p?'　'+esc(PASS[q.p].title):''}　${w.n?`錯 ${w.n} 次`:''}${w.g?`<span class="ug">不確定</span>`:''}${w.k?`　已答對 ${w.k} 次`:''}</div><div class="qt">${qh(q.q)}</div>${q.fig||''}<details><summary>看答案</summary><div class="ans">${w.v?(q.h?`上次寫：${inkSvg(w.v,'sm')}`:`上次寫：<s>${esc(w.v)}</s><br>`):''}正確答案：<b>${esc(q.un?mi(a)+' '+q.un:a)}</b></div><div class="exp">${esc(q.e)}</div>${lecBtns('q-'+id)}</details></div>`}).join('')}</details>`},
+read:readHtml,
 log(k){
- const lg=`<div class="row">${[['','考卷成績'],['read','閱讀歷程']].map(([a,n])=>`<label class="chip"><input type="radio" name="lg" value="${a}" ${(k||'')===a?'checked':''}><span>${n}</span></label>`).join('')}</div>`;
- if(k==='read')return`<h1>閱讀歷程</h1>${lg}${scopeTag()}${readHtml()}`;
+ if(k==='read')return readHtml();
  const HL=S.hist.filter(h=>(h.x||['8a3']).some(x=>scope.ids.includes(x)));
- return`<h1>成績紀錄</h1>${lg}${scopeTag()}${HL.length?`<div class="tw"><table><tr><th>時間</th><th>考卷</th><th>答對</th><th>分數</th></tr>${HL.slice(0,60).map(h=>`<tr><td>${date(h.ts)}</td><td>${esc(h.title)}</td><td>${h.ok}／${h.n}</td><td><b>${h.score}</b></td></tr>`).join('')}</table></div>`:'<p>還沒有成績。交卷後會自動記錄。</p>'}
+ return`<h1>成績紀錄</h1>${scopeTag()}${HL.length?`<div class="tw"><table><tr><th>時間</th><th>考卷</th><th>答對</th><th>分數</th></tr>${HL.slice(0,60).map(h=>`<tr><td>${date(h.ts)}</td><td>${esc(h.title)}</td><td>${h.ok}／${h.n}</td><td><b>${h.score}</b></td></tr>`).join('')}</table></div>`:'<p>還沒有成績。交卷後會自動記錄。</p>'}
  ${syHtml()}
  <h2>備份</h2><p>把紀錄存成檔案。匯入時會跟這台現有的紀錄合併。</p>
  <div class="row"><button class="btn" data-act="export">下載備份</button><button class="btn" data-act="import">匯入備份</button><button class="btn warn" data-act="clear">清除全部紀錄</button></div>${admHtml()}${msg?`<p class="note" role="status">${esc(msg)}</p>`:''}<h2>登出</h2><p>登出後紀錄還在，重新登入就看得到。</p><div class="row"><button class="btn" data-act="logout">登出這台裝置</button></div><input type="file" id="imp" accept=".json,application/json" hidden>`}};
@@ -3210,7 +3215,7 @@ document.addEventListener('change',e=>{const t=e.target;
  if(t.classList.contains('fill')&&t.dataset.i&&S.cur&&!S.cur.done){const it=S.cur.items[t.dataset.i],v=t.value.trim();if(v){if(it.fv&&it.fv!==v)it.ch=1;it.fv=v;save()}return}
  if(t.name==='cover'){cover=t.value;$('#vt').className='vt '+cover;document.querySelectorAll('.cv.show').forEach(x=>x.classList.remove('show'))}
  if(t.id==='ow'){onlyWrong=t.checked;render(false)}
- if(t.name==='lg')return go(t.value?'log-'+t.value:'log');
+ if(t.name==='rd'){rdN=+t.value;render(false)}
  if(t.name==='ws'){ws=t.value;moreD=false;render(false)}
  if(t.name==='exm'){const v=[...document.querySelectorAll('[name=exm]:checked')].map(x=>x.value);if(v.length)setScope(v);const k=location.hash.slice(5);location.hash.startsWith('#set-')&&!has(k)?location.hash='#home':render(false)}
  if(t.dataset.u!==undefined)unsure(+t.dataset.u,t.checked);

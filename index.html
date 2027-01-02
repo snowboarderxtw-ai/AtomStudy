@@ -112,6 +112,7 @@ th{font-size:15px;color:var(--sub)}
 .note{background:var(--sel);border:1px solid #d9bd52;border-radius:6px;padding:10px 14px;margin:12px 0}
 @media(max-width:560px){.paper{padding:18px 14px}.q{grid-template-columns:34px minmax(0,1fr)}.score{font-size:46px}h1{font-size:25px}.mark{left:-11px}.bar .home{width:100%}.bar{gap:4px 11px}.bar a{font-size:16px}.vt td,.vt th{padding:9px 6px}}
 .days{display:grid;grid-template-columns:max-content minmax(0,1fr) 5.5em;gap:8px 14px;align-items:center;margin:16px 0}.days i{display:block;height:16px;min-width:2px;background:var(--board);border-radius:3px}.days span{font-variant-numeric:tabular-nums}@media(max-width:560px){.bar{gap:4px 9px}.bar a:not(.home){font-size:15px;padding-left:0;padding-right:0}}
+.logt a{color:var(--board);display:inline-block;padding:6px 0}
 </style>
 </head>
 <body>
@@ -2863,7 +2864,7 @@ const TB={E2:['元素表',['符號','名稱','特性'],()=>EL],
 // ===== 紀錄（存在這台裝置的瀏覽器） =====
 const KEY='g8quiz.v1';let S={stat:{},wrong:{},hist:[],cur:null},saveOk=true;
 const load=()=>{try{const x=JSON.parse(localStorage.getItem(KEY));if(x)S=Object.assign(S,x)}catch(e){}};
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));saveOk=true}catch(e){saveOk=false}};
+const save=()=>{try{keepPaper()}catch(e){}try{localStorage.setItem(KEY,JSON.stringify(S));saveOk=true}catch(e){saveOk=false}};
 load();
 // 學校考卷的錯題：時間固定，所以練到移除或清除紀錄之後不會再跑回來
 {let n=0;[['ge',1798895400000,PAPERQ],['ma',1798895700000,PAPERM]].forEach(([s,T,L])=>{if(Date.now()<T+150*864e5&&(S.clr||0)<T)L.forEach(([,v,g,q])=>{const k=s+'-'+hash(q[3]);if(!Q[k]||S.wrong[k]||S.gone&&S.gone[k])return;if(Q[k].o)v=Q[k].o.find(o=>o===v||o===v+' 個')||v;S.wrong[k]={n:v?1:0,k:0,ts:T,u:T,v,...(g?{g:1}:{})};n++})});if(n)save()}
@@ -2910,7 +2911,7 @@ function readMerge(a,b,clr){const o={};for(const x of[a,b])for(const k in x||{})
 const xs=()=>'~'+scope.ids.join('+');
 // 現在在哪一頁；看重點、寫考卷、檢討、錯題本都記。沒有就回傳空字串
 function readKey(){if(!authed||DEV.off)return'';const[v,k]=(location.hash.slice(1)||'home').split('-');
- if(v==='note')return'note-'+(k==='cmp'+sub?k+xs():k&&SUBJ[sub].u[k]?k:units(sub)[0]);if(v==='weak')return'weak-'+sub+xs();if(v==='drill'&&DR[k])return'drill-'+k;if(v==='exam'&&S.cur)return(S.cur.done?'rev-':'exam-')+S.cur.s;if(v==='wrong'&&Object.keys(S.wrong).length)return'wrong-all';return''}
+ if(v==='note')return'note-'+(k==='cmp'+sub?k+xs():k&&SUBJ[sub].u[k]?k:units(sub)[0]);if(v==='weak')return'weak-'+sub+xs();if(v==='drill'&&DR[k])return'drill-'+k;if(v==='exam'&&S.cur)return(S.cur.done?'rev-':'exam-')+S.cur.s;if(v==='paper'){const h=S.hist.find(h=>h.ts===+k);return h&&h.p?'rev-'+h.s:''}if(v==='wrong'&&Object.keys(S.wrong).length)return'wrong-all';return''}
 // 時間先放在「待確認」，有滑動或點按才算數；超過 RIDLE 秒沒動作，那段時間整段不算
 const RD0={k:'',sec:0,wait:0,ws:[],dw:[],m:0,n:0,mv:0};
 const binsNow=()=>{const b=$('#m').getBoundingClientRect(),H=b.height||1,o=[];for(let i=0;i<RBIN;i++){const y=b.top+H*(i+.5)/RBIN;if(y>=0&&y<=innerHeight)o.push(i)}return o};
@@ -2972,8 +2973,8 @@ function merge(a,b){
   for(const k in x.gone||{})if(x.gone[k]>clr)o.gone[k]=Math.max(o.gone[k]||0,x.gone[k]);
   for(const k in x.wrong||{}){const w=x.wrong[k];if(t(w)>clr&&(!o.wrong[k]||t(w)>t(o.wrong[k])))o.wrong[k]=w}}
  for(const k in o.gone){if(o.wrong[k]){if(t(o.wrong[k])>o.gone[k])delete o.gone[k];else delete o.wrong[k]}if(o.gone[k]<Date.now()-180*864e5)delete o.gone[k]}
- const h={};for(const x of[a,b])for(const r of x.hist||[])if((r.a||r.ts)>clr&&(!h[r.ts]||(r.a||0)>(h[r.ts].a||0)))h[r.ts]=r;
- o.hist=Object.values(h).sort((x,y)=>y.ts-x.ts).slice(0,300);o.read=readMerge(a.read,b.read,clr);return o}
+ const h={};for(const x of[a,b])for(const r of x.hist||[])if((r.a||r.ts)>clr){const y=h[r.ts],z=!y||(r.a||0)>(y.a||0)?r:y,p=z.p||r.p||y&&y.p;h[r.ts]=p&&!z.p?{...z,p}:z}
+ o.hist=trimPaper(Object.values(h).sort((x,y)=>y.ts-x.ts).slice(0,300));o.read=readMerge(a.read,b.read,clr);return o}
 const sorted=v=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,sorted(v[k])])):Array.isArray(v)?v.map(sorted):v;
 const pack=s=>JSON.stringify(sorted(merge(s,{})));
 const redraw=()=>{const v=(location.hash.slice(1)||'home').split('-')[0];if(['home','wrong','log','read'].includes(v)&&!['syurl','admpw'].includes(document.activeElement.id))render(false)};
@@ -3281,13 +3282,41 @@ wrong(){
  ${ids.map(id=>{const q=getQ(id),w=S.wrong[id],a=q.a?q.a[0]:q.o?q.o[0]:q.mk()[0];
  return`<div class="w"><div class="sub">${SUBJ[q.s].n}　${US(q.u)}　${q.t}${q.p?'　'+esc(PASS[q.p].title):''}　${w.n?`錯 ${w.n} 次`:''}${w.g?`<span class="ug">不確定</span>`:''}${w.k?`　已答對 ${w.k} 次`:''}</div><div class="qt">${qh(q.q)}</div>${srcTag(q)}${q.fig||''}<details><summary>看答案</summary><div class="ans">${w.v?(q.h?`上次寫：${inkSvg(w.v,'sm')}`:`上次寫：<s>${esc(w.v)}</s><br>`):''}正確答案：<b>${esc(q.un?mi(a)+' '+q.un:a)}</b></div><div class="exp">${esc(q.e)}</div>${lecBtns('q-'+id)}</details></div>`}).join('')}</details>`},
 read:readHtml,
+paper(k){return paperHtml(k)},
 log(k){
  if(k==='read')return readHtml();
  const HL=S.hist.filter(h=>(h.x||['8a3']).some(x=>scope.ids.includes(x)));
- return`<h1>成績紀錄</h1>${scopeTag()}${HL.length?`<div class="tw"><table><tr><th>時間</th><th>考卷</th><th>答對</th><th>分數</th></tr>${HL.slice(0,60).map(h=>`<tr><td>${date(h.ts)}</td><td>${esc(h.title)}</td><td>${h.ok}／${h.n}</td><td><b>${h.score}</b></td></tr>`).join('')}</table></div>`:'<p>還沒有成績。交卷後會自動記錄。</p>'}
+ return`<h1>成績紀錄</h1>${scopeTag()}${logTip(HL)}${HL.length?`<div class="tw"><table class="logt"><tr><th>時間</th><th>考卷</th><th>答對</th><th>分數</th></tr>${HL.slice(0,60).map(h=>`<tr><td>${date(h.ts)}</td><td>${logName(h)}</td><td>${h.ok}／${h.n}</td><td><b>${h.score}</b></td></tr>`).join('')}</table></div>`:'<p>還沒有成績。交卷後會自動記錄。</p>'}
  ${syHtml()}
  <h2>備份</h2><p>把紀錄存成檔案。匯入時會跟這台現有的紀錄合併。</p>
  <div class="row"><button class="btn" data-act="export">下載備份</button><button class="btn" data-act="import">匯入備份</button><button class="btn warn" data-act="clear">清除全部紀錄</button></div>${admHtml()}${msg?`<p class="note" role="status">${esc(msg)}</p>`:''}<h2>登出</h2><p>登出後紀錄還在，重新登入就看得到。</p><div class="row"><button class="btn" data-act="logout">登出這台裝置</button></div><input type="file" id="imp" accept=".json,application/json" hidden>`}};
+// ===== 成績紀錄：保留考卷內容，可以點進去看（最近 60 份） =====
+const PKEEP=60,PCAP=6e5;
+const packPaper=c=>c.items.map(it=>{const q=getQ(it.id),x={i:it.id,f:(it.r?1:0)|(it.g?2:0)|(it.un?4:0)|(it.ch?8:0)};
+ if(it.o){const same=q&&q.o&&it.o.every(o=>q.o.includes(o))&&new Set(q.o).size===q.o.length;x.o=same?it.o.map(o=>q.o.indexOf(o)).join(''):it.o;x.c=it.o.indexOf(it.c);x.v=it.o.indexOf(it.v)}else x.v=it.v||'';return x});
+const openPaper=h=>({title:h.title,s:h.s,done:true,ok:h.ok,score:h.score,items:h.p.map(x=>{const q=getQ(x.i),it={id:x.i,r:!!(x.f&1),g:x.f&2?1:0,un:!!(x.f&4),ch:x.f&8?1:0};
+ if(x.o===undefined)it.v=x.v;else{const o=typeof x.o==='string'?[...x.o].map(n=>q&&q.o?q.o[+n]:''):x.o;it.o=o.filter(y=>y!==undefined);it.c=o[x.c];it.v=x.v<0?null:o[x.v]}return it})});
+// 只留最近幾份的內容，避免紀錄太大；分數不受影響
+const trimPaper=L=>{let n=0,z=0;return L.map(h=>{if(!h.p)return h;z+=JSON.stringify(h.p).length;if(++n<=PKEEP&&z<PCAP)return h;const{p,...r}=h;return r})};
+const keepPaper=()=>{const c=S.cur;if(!c||!c.done)return;
+ const h=c.hts?S.hist.find(h=>h.ts===c.hts):S.hist.find(h=>h.title===c.title&&h.n===c.items.length&&h.score===c.score&&h.ts>=c.ts);if(!h)return;c.hts=h.ts;
+ const p=packPaper(c);if(JSON.stringify(p)===JSON.stringify(h.p))return;if(h.p)h.a=Date.now();h.p=p;S.hist=trimPaper(S.hist)};
+function paperHtml(k){
+ const h=S.hist.find(h=>h.ts===+k),back='<div class="row"><button class="btn" data-go="log">回成績紀錄</button>';
+ if(!h||!h.p)return`<h1>看不到這份考卷</h1><p>${h?'這份是加入這個功能以前寫的，或時間太久，只留下分數。':'找不到這份紀錄。'}</p>${back}</div>`;
+ const all=openPaper(h),c={...all,items:all.items.filter(i=>getQ(i.id)&&(!i.o||i.c!==undefined))},lost=all.items.length-c.items.length,cur=S.cur;let x='';
+ try{S.cur=c;x=V.exam()}finally{S.cur=cur}
+ const t=document.createElement('template');t.innerHTML=x;
+ t.content.querySelectorAll('button').forEach(b=>{const d=b.dataset;
+  if(d.lec&&/^i-\d+$/.test(d.lec)){const id='q-'+c.items[+d.lec.slice(2)].id,box=b.closest('.lecb').nextElementSibling;d.lec=id;if(box)box.dataset.box=id}
+  delete d.it;if(!(d.lec||d.say||d.note||d.sol||'hear'in d||d.en||/^note-/.test(d.go||'')))b.remove()});
+ t.content.querySelectorAll('label.uns,label.unsure').forEach(l=>{const i=l.querySelector('input'),s=document.createElement('div');if(i&&i.hasAttribute('checked')){s.className='sub';s.textContent='這題有標記不確定';l.replaceWith(s)}else l.remove()});
+ t.content.querySelectorAll('.row').forEach(r=>{if(!r.textContent.trim())r.remove()});
+ return`<p class="sub">${date(h.ts)} 寫的考卷${lost?`。有 ${lost} 題後來改過內容，沒辦法顯示`:''}</p>${back}<button class="btn" data-act="paperagain" data-k="${h.ts}">同一份再考</button></div>${t.innerHTML}${back}</div>`}
+const logName=h=>h.p?`<a href="#paper-${h.ts}">${esc(h.title)}</a>`:esc(h.title);
+const logTip=L=>L.some(h=>h.p)?'<p>點考卷名稱，可以看當時的題目和答案。</p>':'';
+if(S.cur&&S.cur.done&&!S.cur.hts||S.hist.some(h=>S.cur&&h.ts===S.cur.hts&&!h.p))save(); // 更新前最後寫的那一份也補存
+
 function foot(v){
  const c=S.cur;let h='';
  if(v==='exam'&&c){if(!c.done){const a=c.items.filter(answered).length,l=c.items.length-a;
@@ -3299,12 +3328,13 @@ function render(top=true){
  const h=location.hash.slice(1)||'home',[v,k]=h.startsWith('join=')?['join']:h.split('-');
  document.querySelectorAll('.bar [data-v]').forEach(a=>a.hidden=!authed);if(!authed){$('#m').innerHTML=loginHtml();$('#foot').innerHTML='';return}
  $('#m').innerHTML=v==='join'?joinHtml():(V[v]||V.home)(k);foot(v);if(v==='exam')initInk();
- document.querySelectorAll('[data-v]').forEach(a=>{const on=a.dataset.v===v||(a.dataset.v==='home'&&v==='set')||(a.dataset.v==='weak'&&v==='drill');a.classList.toggle('on',on);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
+ document.querySelectorAll('[data-v]').forEach(a=>{const on=a.dataset.v===v||(a.dataset.v==='home'&&v==='set')||(a.dataset.v==='weak'&&v==='drill')||(a.dataset.v==='log'&&v==='paper');a.classList.toggle('on',on);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
  if(top)scrollTo(0,0);if(v==='note'&&jump){$('#n-'+jump).scrollIntoView();jump=''}}
 document.addEventListener('toggle',e=>{const i=e.target.id;if(i==='f-u')cfg.ou=e.target.open;if(i==='f-t')cfg.ot=e.target.open},true);
 addEventListener('hashchange',()=>{askSubmit=false;msg='';adm=null;zAt=-1;onlyWrong=false;moreD=false;cfg.ou=cfg.ot=false;render()});
 const say=t=>{if(!('speechSynthesis'in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.85;speechSynthesis.speak(u)};
 const ACT={...SYACT,
+ paperagain(b){const h=S.hist.find(h=>h.ts===+b.dataset.k);if(h&&h.p)start(h.p.map(x=>x.i),h.title,h.s)},
  gochk(){const i=S.cur.items.findIndex(x=>x.un);$('#q'+i).scrollIntoView({block:'center'})},
  logout(){readFlush();authed=false;loginMsg='';try{localStorage.removeItem(AKEY)}catch(e){}go('home')},
  drnext(){const q=dr.cur.q;let n;do n=DR[dr.k]();while(n.q===q);Object.assign(dr,{cur:n,i:0,bad:false,pick:[]});render()},

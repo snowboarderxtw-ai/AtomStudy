@@ -99,6 +99,8 @@ button.opt:hover{border-color:#7e918c}
 @media(max-width:560px){.cmp td,.cmp th{padding:7px 6px;font-size:15px}.cmp td:first-child{white-space:normal}.big{font-size:21px}}
 .n h3{font:700 21px/1.3 var(--kai);margin:0 0 6px}.n dl{margin:0}.n dt{font-weight:700;color:var(--board);margin-top:12px}.n dd{margin:2px 0 0}
 .n .key,.cmp .key,.how b.key{color:var(--red);font-weight:700}.n .tip{background:var(--sel);margin:16px 0 0;padding:10px 14px 10px 34px;border-radius:6px}.n .hit{color:var(--red);font-weight:700}
+.ana h4{font-size:16px;margin:18px 0 4px}.ana s{color:var(--red)}.ana li b{color:var(--ok)}.ana td:nth-child(2){white-space:nowrap}.ana td{padding:7px 8px 7px 0}.ana summary{cursor:pointer;min-height:44px;padding:8px 0;margin-top:8px;font-weight:700}.ana .mx{margin:0;padding-left:20px}.ana .mx li{margin:8px 0;overflow-wrap:anywhere}
+.srct{font-size:14px;color:var(--sub);margin:2px 0}.srct b{color:var(--red)}
 .toc{columns:2;padding-left:22px;margin:10px 0}.toc a{color:var(--board)}@media(max-width:560px){.toc{columns:1}.n{padding:16px 14px}}
 .vt .cv{padding:2px 4px;border-radius:4px}.vt .miss{color:var(--red)}.hzh .zh:not(.show),.hen .en:not(.show){background:#d5ddda;color:transparent;user-select:none}.hzh .zh,.hen .en{cursor:pointer}
 table{width:100%;border-collapse:collapse;background:var(--paper)}
@@ -2512,6 +2514,23 @@ RD.push(...[
  ['民眾投書表達意見，屬於下列哪一種行為？',['政治參與','行使罷免權','公民投票','執行公權力'],'投書媒體是參與公共事務的方式之一。','cv61']]],
 ]);
 
+// ===== 學校考卷裡錯的、改過答案的題目：第一次打開就放進錯題本 [題號, 錯的答案（空＝改過答案）, 是否改過, 題目] =====
+const PAPERQ=[
+[3,'都位在板塊交界帶',1,['G5','觀念','gg51','日本列島和朝鮮半島有什麼共同特色？',['附近海域有寒暖流交會','都位在板塊交界帶','地形都以高原為主','平原都分布在東南沿海'],'寒暖流交會，所以兩地漁業都發達。\n板塊交界帶只有日本，朝鮮半島在板塊內部，火山地震少。\n朝鮮半島的平原在西部、南部，不在東南。']],
+[4,'夏季吹西南季風',0,['G5','觀念','gg53','朝鮮半島北部冬天積雪很深。除了緯度較高，還有什麼原因？',['北部是高原，地勢高','夏季吹西南季風','有黑潮流過','人口比較少'],'北部有蓋馬高原，越高越冷。\n東北亞沒有西南季風，冬天吹的是西北季風。']],
+[8,'日本海',0,['G5','觀念','gg53','朝鮮半島的平原和人口，主要集中在哪一個海域的沿岸？',['黃海','日本海','渤海','鄂霍次克海'],'地勢東高西低，平原在西邊，西邊的海是黃海。\n東邊是日本海，那一側是太白山脈。']],
+[10,'',1,['G5','觀念','gg53','有「朝鮮半島的屋頂」之稱，又和長白山地相連的是哪裡？',['蓋馬高原','太白山脈','黃土高原','大興安嶺'],'蓋馬高原在北韓，是半島最高的地方。\n太白山脈在東側，是半島的「脊梁」。另外兩個在中國。']],
+[11,'',1,['G5','觀念','gg54','朝鮮半島的雨季在夏天。帶來水氣的風，是從哪個方向吹向哪個方向？',['從東南吹向西北','從西北吹向東南','從東北吹向西南','從西南吹向東北'],'夏天吹東南季風：從東南方的海洋吹來，帶著水氣。\n風的名字＝風從哪裡來。','gw1']],
+[14,'',1,['G5','觀念','gg51','圖們江邊有一處三個國家的交界。下列哪一國「不在」這裡交界？',['南韓','北韓','中國','俄羅斯'],'圖們江在朝鮮半島北端，是中國、北韓、俄羅斯的交界。\n南韓在半島南半部，陸地上只和北韓相鄰。']],
+[15,'北高南低，西高東低',0,['G5','觀念','gg53','朝鮮半島的地勢，南北和東西各是哪一邊比較高？',['北高南低，東高西低','北高南低，西高東低','南高北低，東高西低','南高北低，西高東低'],'北邊有蓋馬高原，東邊有太白山脈，所以北高、東高。\n平原在西、南，河流多往西流入黃海。']],
+[21,'東北季風',0,['G5','觀念','gg54','日本冬天的雨雪比朝鮮半島多，主要和哪一種季風有關？',['西北季風','東北季風','東南季風','西南季風'],'冬天吹西北季風，經過日本海時吸了水氣，到日本遇山就下雪。\n吹到朝鮮半島時還沒經過海，所以很乾。\n臺灣冬天才是東北季風，別搞混。','gw1']],
+[22,'年降水量少於 500 毫米',0,['G5','觀念','gg55','北韓常常缺糧。除了政治制度，和哪一項自然條件最有關？',['生長季短、平原少','年降水量少於 500 毫米','颱風次數太多','火山和地震頻繁'],'北韓緯度高、地勢高，冬天長，能種的時間短，平地又少。\n朝鮮半島是季風氣候，夏天多雨，不算乾燥。','gw5']]];
+PAPERQ.forEach(p=>GQ.push(p[3]));
+const PAPERM=[
+[7,'60',0,['M1','應用題','m13','從 356 到 778 的整數裡，7 的倍數有幾個？',['61 個','60 個','62 個','63 個'],'先找頭和尾：最小是 357，最大是 777。\n（777−357）÷7＝60，這是「間隔」的數量。\n個數要再加 1：60＋1＝61 個。\n檢查：357＝7×51，777＝7×111，111−51＋1＝61。','u1']],
+[2,'1900',0,['M2','應用題','m24','買一輛 6000 元的腳踏車，分 4 期付清，每期的金額依序成等差數列。前兩期共付 2400 元，後兩期共付 3600 元。最後一期付多少元？',{a:['1950'],un:'元'},'四個數成等差，平均是 6000÷4＝1500。\n設四期是 1500−3x、1500−x、1500＋x、1500＋3x，相鄰都差 2x。\n後兩期：3000＋4x＝3600，x＝150。\n最後一期＝1500＋3×150＝1950。\n注意：設成 1500−2x、1500−x、1500＋x、1500＋2x 不對，因為中間兩期差 2x，其他只差 x。','',2]]];
+PAPERM.forEach(p=>MQ.push(p[3]));
+
 NOTES.push(...HN,...GN,...CN);WEAK.push(...HWK,...GWK,...CWK);COMP.push(...HC,...GC,...CC);RD.push(...HRD,...GRD,...CRD);
 // ===== 復旦考古題（國一國語）：和弟弟的網頁同一批題目 =====
 {const RD0=RD,NOTES0=NOTES,WEAK0=WEAK,COMP0=COMP;const FDX=(()=>{const RD=[],ARD=[],COMP=[],WEAK=[],NOTES=[];
@@ -2690,6 +2709,97 @@ FDA.forEach(({hand:m,o,...x})=>m?add({...x,o:undefined,h:o[0],w:o[0],a:[o[0]],q:
 for(const[L,s]of[[MQ,'ma'],[SQ,'sc'],[HQ,'hi'],[GQ,'ge'],[CQ,'ci']])L.forEach(([u,t,tp,q,o,e,wk,lv])=>add({s,u,t,tp,q,...(o.a?{a:o.a,un:o.un}:{o}),e,wk:wk||undefined,lv},q));
 RD.forEach(([s,u,title,text,qs,lv])=>{const p='p'+hash(title);PASS[p]={title,text,u,s,lv:lv?2:undefined,ids:[]};
  qs.forEach(([q,o,e,tp])=>{add({s,u,t:'閱讀',p,q,o,e,tp,lv:lv?2:undefined},title+q);PASS[p].ids.push(s+'-'+hash(title+q))})});
+// ===== 別校考古題：依內容挑選，題目重新編寫 [科, 課, 題型, 重點, 題目, 選項, 說明, 別搞混, 進階, 出處] =====
+const PASTQ=[
+['ma','M3','計算','m31','在 −15 和 65 之間插入 k 個數，成為等差數列，而且全部的和超過 200。k 至少是多少？',{a:['7']},'全部有 k＋2 項，和＝（−15＋65）×（k＋2）÷2＝25（k＋2）。\n25（k＋2）＞200，k＋2＞8，k＞6，所以 k 至少是 7。','u1',2,'臺北內湖國中 109'],
+['ma','M3','應用題','m31','劇場有 15 排座位，第 8 排有 20 個，每一排比前一排多 2 個。全部共有幾個座位？',{a:['300'],un:'個'},'第 8 排是 15 排的正中間，所以平均每排 20 個。\n20×15＝300 個。','u4',,'臺北內湖國中 109'],
+['ma','M3','計算','m33','某等差級數前 n 項的和是 2n²＋3n，第 8 項是多少？',{a:['33']},'第 8 項＝前 8 項的和－前 7 項的和。\nS₈＝128＋24＝152，S₇＝98＋21＝119，152−119＝33。','u5',2,'臺北內湖國中 109'],
+['ma','M2','計算','m21','a、b 兩數的等差中項是 10，而且 a×b＝91。兩數相差多少？',{a:['6']},'a＋b＝20，a×b＝91，兩數是 7 和 13。\n13−7＝6。','u3',2,'臺北內湖國中 109'],
+['ma','M3','計算','m34','5＋15＋25＋35＋…… 加到第幾項時，和剛好是 500？',{a:['10'],un:'項'},'提出 5：5×（1＋3＋5＋……）＝5n²。\n5n²＝500，n²＝100，n＝10。',,2,'臺北內湖國中 109'],
+['ma','M1','應用題','m12','小晴 3 月 1 日背 4 個單字，之後每天比前一天多背 3 個。3 月幾日要背 61 個？',{a:['20'],un:'日'},'（61−4）÷3＝19，要再過 19 天。\n1＋19＝20，是 3 月 20 日。','u1',,'臺北內湖國中 109'],
+['ma','M1','觀念','m11','a、b、c、d 四個數成等差數列，公差是 3。a＋b、b＋c、c＋d 是不是等差數列？',['是，公差是 6','是，公差是 3','是，公差是 9','不是等差數列'],'（b＋c）−（a＋b）＝c−a，差 2 個公差，所以是 6。',,2,'臺北內湖國中 109'],
+['ma','M3','計算','m32','等差級數共有 61 項，第 10 項和第 52 項的和是 6。全部的和是多少？',{a:['183']},'10＋52＝62，正中間是第 31 項。\n第 31 項＝6÷2＝3，總和＝3×61＝183。','u4',2,'臺北新興國中 110'],
+['ma','M3','計算','m36','正整數排成三角形：第 1 列是 1，第 2 列是 2、3，第 3 列是 4、5、6……。第 12 列所有數的和是多少？',{a:['870']},'前 11 列共有 1＋2＋……＋11＝66 個數，所以第 12 列是 67 到 78，共 12 個。\n（67＋78）×12÷2＝870。',,2,'臺北新興國中 110'],
+['ma','M3','計算','m31','小於 400 的正整數中，所有 7 的倍數的和是多少？',{a:['11571']},'從 7 到 399，共 399÷7＝57 個。\n（7＋399）×57÷2＝11571。','u1',2,'臺北新興國中 110'],
+['ma','M2','觀念','m22','關於等差數列，下列敘述何者正確？',['a₂ 和 a₁₂ 的等差中項是 a₇','每一項都相同就不是等差數列','−2 和 −12 的等差中項是 7','公差是負數，a₂＋a₁₂ 一定是負數'],'（2＋12）÷2＝7，正中間是第 7 項。\n每項相同時，公差是 0，也是等差數列。','u3',,'臺北新興國中 110'],
+['ma','M2','觀念','m22','等差數列共有 30 項，首項是正數，而且 a₁₄＋a₁₆＝0。下列何者正確？',['a₁₄ 是正數，a₁₆ 是負數','a₁₄ 是負數，a₁₆ 是正數','a₁₀×a₂₀ 是正數','a₁₄＋a₁₅ 是負數'],'a₁₄＋a₁₆＝2a₁₅＝0，所以 a₁₅＝0。\n首項是正的，到第 15 項變成 0，公差是負數。前面都是正數，後面都是負數。','u3',2,'會考 110'],
+['ma','M3','應用題','m31','用便利貼排聖誕樹，每一層有 3 列。最上層的 3 列是 2、4、6 張；下一層的第一列比上一層的第一列多 2 張，每層一樣是每列多 2 張。排 8 層共需要幾張？',{a:['264'],un:'張'},'第 1 層 2＋4＋6＝12，第 2 層 4＋6＋8＝18，每層多 6 張。\n第 8 層＝12＋7×6＝54，總和＝（12＋54）×8÷2＝264。',,2,'會考 113'],
+['sc','T4','觀念','t41','用蒸籠蒸包子，熱的水蒸氣往上流動，把包子蒸熟。主要是哪一種傳熱方式？',['對流','傳導','輻射','反射'],'氣體流動把熱帶走，就是對流。','v5',,'108 課綱各校段考'],
+['sc','T4','觀念','t41','熱咖啡的紙杯外面常套一圈厚紙板，主要是減少哪一種傳熱？',['傳導','對流','輻射','蒸發'],'手接觸杯子才會燙，是傳導。厚紙板是熱的不良導體。','v5',,'108 課綱各校段考'],
+['sc','T4','觀念','t41','粗細相同的銀棒、銅棒、玻璃棒，一端一起加熱，另一端用蠟黏著火柴。火柴掉落的順序是？',['銀、銅、玻璃','銅、銀、玻璃','玻璃、銅、銀','銀、玻璃、銅'],'導熱越快，蠟越早熔化。銀＞銅＞玻璃。','v5',,'108 課綱各校段考'],
+['sc','T4','觀念','t42','小安在海邊放紙船，想讓風把紙船吹向外海。什麼時候去最適合？',['晚上，吹陸風','晚上，吹海風','白天，吹陸風','白天，吹海風'],'要從陸地吹向海洋，就是陸風，出現在晚上。',,,'108 課綱各校段考'],
+['sc','T1','觀念','t11','要測量 −10 °C 到 85 °C 的液體溫度，哪一種溫度計適合？\n（酒精：熔點 −114、沸點 78；水銀：熔點 −39、沸點 357；單位 °C）',['水銀溫度計','酒精溫度計','兩種都適合','兩種都不適合'],'85 °C 超過酒精的沸點，酒精會變成氣體。水銀在這個範圍都是液體。','v1',,'108 課綱各校段考'],
+['sc','T2','觀念','t22','質量都是 100 公克的鐵、銅、銀，用相同的穩定熱源各加熱 5 分鐘。哪一個吸收的熱量最多？',['一樣多','鐵','銅','銀'],'熱源相同、時間相同，吸收的熱量就相同。不同的是上升的溫度。','v2',,'108 課綱各校段考'],
+['sc','T2','觀念','t24','質量相同、都是 20 °C 的鐵、銅、銀，都要加熱到 80 °C。哪一個需要的熱量最多？\n（比熱：鐵 0.113、銅 0.092、銀 0.056）',['鐵','銅','銀','一樣多'],'質量和上升溫度都相同，比熱越大，需要的熱量越多。','v3',,'108 課綱各校段考'],
+['sc','T2','計算','t22','質量 200 公克、比熱 0.1 的金屬塊，用穩定熱源加熱 6 分鐘，從 20 °C 升到 320 °C。熱源每分鐘提供幾卡？',{a:['1000'],un:'卡'},'H＝200×0.1×300＝6000 卡。\n6000÷6＝1000 卡。',,,'108 課綱各校段考'],
+['sc','T2','計算','t24','甲、乙兩固體質量相同，比熱比是 1：2，上升的溫度比是 6：1。吸收的熱量比（甲：乙）化成最簡整數比是 x：1，x 是多少？',{a:['3']},'H＝msΔT，質量相同，所以熱量比＝（1×6）：（2×1）＝6：2＝3：1。','v3',2,'108 課綱各校段考'],
+['sc','T2','觀念','t24','甲、乙、丙三物體的密度比 1：2：3，體積比 2：3：4，比熱比 3：2：1。用相同熱源加熱相同時間，上升的溫度比是？',['2：1：1','1：2：2','3：2：1','1：1：2'],'質量＝密度×體積＝2：6：12。質量×比熱＝6：12：12。\n熱量相同時，溫度變化和它成反比：1/6：1/12：1/12＝2：1：1。','v3',2,'108 課綱各校段考'],
+['sc','T2','計算','t22','100 公克的水，從 20 °C 加熱到 30 °C 吸收 H 卡；再從 30 °C 加熱到 50 °C，吸收的熱量是 H 的幾倍？',{a:['2'],un:'倍'},'質量和比熱都不變，熱量和上升的溫度成正比。10 度和 20 度，是 2 倍。','v2',,'108 課綱各校段考'],
+['sc','E1','觀念','e11','空氣、氧氣、黃銅、黃金、不鏽鋼、臭氧。哪一組「全部」都有固定的沸點？',['氧氣、黃金、臭氧','空氣、氧氣、臭氧','黃銅、黃金、不鏽鋼','空氣、黃銅、不鏽鋼'],'純物質才有固定的沸點。空氣是混合物；黃銅、不鏽鋼是合金，也是混合物。','v7',,'108 課綱各校段考'],
+['sc','E2','觀念','e22','下列哪一組是「同素異形體」？',['鑽石和 C₆₀','一氧化碳和二氧化碳','鈉和鉀','鐵和不鏽鋼'],'由同一種元素組成，排列方式不同。一氧化碳、二氧化碳是化合物。','v8',,'108 課綱各校段考'],
+['sc','E2','觀念','e23','關於金屬的敘述，哪一項「錯誤」？',['常溫下全部都是固體','大多能導電、導熱','大多有延展性','新切開的表面有光澤'],'汞（水銀）在常溫下是液體。','v8',,'108 課綱各校段考'],
+['sc','E2','觀念','e21','衣服上印著「銅、鋰、鋅」，用諧音表示「同理心」。正確的元素符號依序是？',['Cu、Li、Zn','Co、Li、Sn','Cu、Ni、Zn','Au、Li、Zn'],'銅 Cu、鋰 Li、鋅 Zn。Co 是鈷、Ni 是鎳、Au 是金、Sn 是錫。',,,'108 課綱各校段考'],
+['hi','H5','觀念','hs55','日本政府在 1870 年代派使節團到歐美考察，回國後主張全面學習西方。這和哪一項改革有關？',['明治維新','大化革新','自強運動','戊戌變法'],'大化革新是學習唐朝。','hw2',,'桃園自強國中 112'],
+['hi','H5','史料判讀','hs54','李鴻章晚年感嘆，自己只像用紙糊破屋的工人，補得了小洞，擋不住大風雨。和他「糊紙」同一時期的措施是？',['興建鐵路和電報線','設立京師大學堂','廢除科舉制度','成立責任內閣'],'他指的是自強運動，主要學習西方的技術和軍備。大風雨指甲午戰爭。','hw2',,'桃園自強國中 112、臺北弘道國中 112'],
+['hi','H5','觀念','hs55','「黑船來航」打開日本的門戶。在中國近代史上，哪一場戰爭的影響和它最像？',['鴉片戰爭','甲午戰爭','八國聯軍','日俄戰爭'],'都是被西方武力打開門戶，開始開港通商。','hw1',,'桃園自強國中 112'],
+['hi','H5','觀念','hs57','清朝時，北京曾兩次被外國軍隊攻入。哪兩個國家兩次都參加了？',['英國和法國','日本和俄國','美國和德國','英國和日本'],'英法聯軍和八國聯軍，兩次都有英、法。','hw1',,'桃園自強國中 112'],
+['hi','H5','觀念','hs54','如果用兩場戰爭標示自強運動的開始和結束，應該是哪兩場？',['英法聯軍、甲午戰爭','鴉片戰爭、英法聯軍','甲午戰爭、八國聯軍','鴉片戰爭、日俄戰爭'],'英法聯軍後開始學習西方技術，甲午戰敗證明成效有限。','hw4',,'桃園自強國中 112、臺北興雅國中 113'],
+['hi','H5','時間順序','hs59','把五場戰爭由早到晚排列，何者正確？',['鴉片戰爭→英法聯軍→甲午戰爭→八國聯軍→日俄戰爭','英法聯軍→鴉片戰爭→甲午戰爭→日俄戰爭→八國聯軍','鴉片戰爭→甲午戰爭→英法聯軍→八國聯軍→日俄戰爭','鴉片戰爭→英法聯軍→八國聯軍→甲午戰爭→日俄戰爭'],'1840、1857、1894、1900、1904。','hw4',,'桃園自強國中 112'],
+['hi','H5','時間順序','hs59','日本向外擴張的順序，由早到晚是？',['併吞琉球→取得臺灣→打敗俄國→併吞朝鮮','取得臺灣→併吞琉球→併吞朝鮮→打敗俄國','併吞朝鮮→併吞琉球→取得臺灣→打敗俄國','打敗俄國→取得臺灣→併吞朝鮮→併吞琉球'],'1879 琉球、1895 臺灣、1905 日俄戰爭結束、1910 朝鮮。','hw4',2,'臺北興雅國中 113、臺北弘道國中 112'],
+['hi','H5','觀念','hs54','詹天佑小時候由清政府選派到美國留學，後來主持興建鐵路。派他出國，屬於哪一次改革？',['自強運動','戊戌變法','庚子後新政','立憲運動'],'1872 年起派幼童赴美，是自強運動的一部分。','hw2',,'桃園自強國中 112'],
+['hi','H5','觀念','hs58','哪兩次改革，主要是受到「日本」的刺激？',['戊戌變法、立憲運動','自強運動、戊戌變法','自強運動、庚子後新政','庚子後新政、立憲運動'],'甲午戰敗後推動戊戌變法；日本在日俄戰爭獲勝後，推動立憲運動。','hw2',2,'桃園自強國中 112'],
+['hi','H5','觀念','hs57','慈禧太后和光緒皇帝曾經逃到西安，是因為哪一場戰爭？',['八國聯軍','英法聯軍','甲午戰爭','日俄戰爭'],'英法聯軍時逃到熱河的是咸豐皇帝。','hw1',,'桃園自強國中 112'],
+['hi','H5','觀念','hs58','清末許多支持立憲的人，最後改為支持革命。主要原因是什麼？',['新內閣以皇族為主，看不出改革的誠意','慈禧發動政變，廢除所有的新政','八國聯軍攻進北京','清廷宣布恢復科舉考試'],'1911 年的「皇族內閣」讓立憲派失望，認為只有革命才能救國。','hw2',,'臺北興雅國中 113、臺北弘道國中 112、會考 111'],
+['hi','H5','觀念','hs54','清末上海有中國商人家族，配合官方的自強運動投資事業。他們最可能投資什麼？',['鐵路和煤鐵礦','經營報社，宣傳革命','設立女子大學','開設民選議會'],'自強運動重視軍備、交通和礦業。','hw2',,'會考 115'],
+['hi','H6','觀念','hs61','清末的上海租界裡，「不會」出現哪一種情形？',['清朝官兵在街上巡邏，任意逮捕洋人','西式樓房沿著江邊排列','街上有電燈和自來水','外國人自己設警察管理'],'租界由外國人管理，清朝官府不能直接執法。',,,'桃園自強國中 112、臺北興雅國中 113'],
+['hi','H6','觀念','hs63','《萬國公報》「不可能」刊登哪一種文章？',['鼓勵女子遵守三從四德','介紹西方的科學新知','說明基督教的教義','報導國際時事'],'這份報刊由傳教士創辦，傳播西方的新觀念。','hw5',,'臺北興雅國中 113、基隆中山高中國中部 113'],
+['hi','H6','觀念','hs65','要編一本清末女權運動的書，哪一項資料「不能」放進去？',['女性投票選市長的傳單','提倡放足的文章','女學堂的課表','工廠女工的照片'],'清末女性還沒有投票選舉市長的權利。',,,'基隆中山高中國中部 113'],
+['hi','H6','觀念','hs65','清末一位信基督教的商人，把女兒都送到美國讀書。他「最不可能」怎麼教養女兒？',['從小要求女兒纏足','鼓勵女兒學英文','讓女兒讀教會學校','支持女兒學音樂'],'接受西方觀念的家庭，大多反對纏足。',,,'桃園自強國中 112'],
+['ge','G5','觀念','gg55','某年寒流來襲，首爾降到 −18.5 °C，緯度相近的東京只降到約 −2 °C。差這麼多的主要原因是什麼？',['冷空氣經過海洋，被海水調節','東京的緯度比首爾低很多','東京的地勢比較高','東京有很多火山'],'日本四面環海，冬天比較不冷。','gw2',,'彰化田尾國中'],
+['ge','G5','觀念','gg54','北韓和中國邊界的白頭山如果噴發，在哪一季火山灰最可能飄到日本？',['冬季','夏季','春末','每一季都一樣'],'冬天吹西北季風，把火山灰從大陸吹向日本。','gw1',,'彰化田尾國中'],
+['ge','G5','觀念','gg51','鰻魚在菲律賓東方的海域產卵，幼魚隨著海流漂到臺灣和日本附近。主要是哪一條海流？',['黑潮','親潮','中國沿岸流','對馬寒流'],'黑潮由南往北流，是暖流。親潮由北往南，是寒流。',,,'桃園自強國中 112'],
+['ge','G5','觀念','gg51','北韓朝東方試射飛彈時，除了南韓以外，哪一個國家受到的威脅最大？',['日本','蒙古','越南','印度'],'日本在朝鮮半島的東方，飛彈常飛向日本海或越過日本上空。',,,'桃園自強國中 112、彰化田尾國中'],
+['ge','G5','觀念','gg52','搭飛機到關西國際機場，最靠近哪一個平原？',['近畿平原','關東平原','濃尾平原','石狩平原'],'近畿平原有大阪、京都。關東是東京，濃尾是名古屋。','gw6',,'彰化田尾國中'],
+['ge','G6','觀念','gg62','國際油價大跌時，下列哪一個國家最可能因此受益？',['日本','沙烏地阿拉伯','科威特','伊拉克'],'日本大量進口石油，油價下跌可以降低成本。其他三國靠出口石油賺錢。','gw4',,'桃園自強國中 112'],
+['ge','G6','觀念','gg62','「臺灣對日本長期入超」是什麼意思？',['臺灣向日本買的，比賣給日本的多','臺灣賣給日本的，比買的多','臺灣和日本沒有貿易','日本到臺灣的遊客比較多'],'進口大於出口就是入超。',,,'桃園自強國中 112'],
+['ge','G6','觀念','gg66','南韓大企業的發展過程，大致是哪一個順序？',['輕工業→重工業→高科技工業','高科技工業→重工業→輕工業','重工業→輕工業→高科技工業','輕工業→高科技工業→農業'],'從紡織，到石化、造船、汽車，再到半導體。',,,'桃園自強國中 112'],
+['ge','G6','觀念','gg66','下列哪一項「不是」南韓目前的主要出口產品？',['成衣','半導體','汽車','船舶'],'成衣需要大量便宜的勞力，南韓工資高，已經不占優勢。',,,'彰化田尾國中'],
+['ge','G6','觀念','gg65','北韓受到國際經濟制裁，最主要的貿易對象是哪一個國家？',['中國','美國','日本','南韓'],'兩國在陸地相鄰。北韓主要賣礦產，買民生用品。','gw5',,'桃園自強國中 112'],
+['ge','G6','觀念','gg68','某城市位在漢江兩岸，是朝鮮王朝的首都，1988 年舉辦過奧運。這是哪裡？',['首爾','釜山','平壤','京都'],'舊稱「漢城」，是南韓的首都。','gw6',,'花蓮美崙國中 110'],
+['ge','G6','觀念','gg61','依照日本的人口結構變化，哪一種商品未來的需求最可能增加？',['老人照護用品','嬰兒奶粉','小學課本','玩具積木'],'日本高齡化、少子化嚴重。',,,'新北淡水國中 114'],
+['ci','V5','觀念','cv55','下列哪一個是「地方自治團體」？',['嘉義縣阿里山鄉','臺灣省','彰化縣的中西里','屏東縣的楓港村'],'直轄市、縣市、鄉鎮市和直轄市山地原住民區才是。省、村、里都不是。','cw1',,'彰化田尾國中 112'],
+['ci','V5','觀念','cv56','哪一個機關和「基隆市議會」性質相同、層級也相同？',['花蓮縣議會','花蓮市民代表會','基隆市政府','臺北市議會'],'基隆市和縣同級。花蓮市是縣轄市；臺北市是直轄市；市政府是行政機關。','cw2',2,'新北淡水國中 114'],
+['ci','V5','觀念','cv57','哪一個縣市的居民，有機會投票選出「區長」和「區民代表」？',['桃園市','新竹市','臺北市','彰化縣'],'桃園市有復興區，是山地原住民區。','cw1',,'新北淡水國中 114、彰化田尾國中 112'],
+['ci','V5','情境判斷','cv58','縣政府把閒置的廣場整理好，假日辦市集、招攤位收租金。最可能的目的是什麼？',['籌措地方財源','限制民眾的言論','取代中央的國防工作','增加村里的數目'],'出租攤位是自己想辦法增加收入。',,,'彰化田尾國中 112、會考 110'],
+['ci','V5','觀念','cv56','下列哪一種人，有權審查地方政府的預算？',['鄉民代表','鄉長','里長','村長'],'民意代表屬於立法機關，負責審查預算。鄉長、里長、村長負責執行和服務。',,,'彰化田尾國中 112'],
+['ci','V6','觀念','cv66','只看法定最低年齡，由小到大排列，何者正確？',['里長→鄉長→縣長→總統','鄉長→里長→縣長→總統','里長→縣長→鄉長→總統','縣長→鄉長→里長→總統'],'里長 23 歲、鄉長 26 歲、縣長 30 歲、總統 40 歲。','cw4',,'桃園自強國中 112、彰化田尾國中 112'],
+['ci','V6','觀念','cv66','關於里長，下列何者正確？',['任期 4 年，可以一直連任','任期 4 年，只能連任一次','由市長指派','要滿 30 歲才能參選'],'縣市長、鄉鎮市長、總統只能連任一次；里長和民意代表沒有連任次數限制。','cw4',,'桃園自強國中 112'],
+['ci','V6','觀念','cv66','下列哪一項「不會」讓人失去參選公職的資格？',['已經 65 歲','受監護宣告還沒撤銷','被褫奪公權還沒復權','年齡未達規定'],'參選只有最低年齡，沒有最高年齡限制。','cw4',,'桃園自強國中 112'],
+['ci','V6','觀念','cv65','美國過去只有部分人能投票，後來逐步取消財產、種族和性別的限制。這越來越符合哪一項原則？',['普通原則','平等原則','直接原則','無記名原則'],'「誰可以投票」是普通；「每票價值相同」是平等。','cw3',,'桃園自強國中 112、彰化田尾國中 112'],
+['ci','V6','觀念','cv65','美國選總統時，選民先選出「選舉人」，再由選舉人投票選總統。這和我國哪一項投票原則不同？',['直接原則','普通原則','平等原則','無記名原則'],'我國由選民親自投票選出，不透過別人。','cw3',,'彰化田尾國中 112'],
+['ci','V6','觀念','cv64','公投案沒有通過，同一件事要隔多久才能再提出？',['2 年','6 個月','4 年','永遠不能再提'],'避免短時間內一直重複投票。','cw5',,'彰化田尾國中 112'],
+['en','L5','文法','a4','Turn left ______ Park Road, and you\'ll see the bank on your right.',['on','of','to','for'],'turn left / right on ＋ 路名：在某條路左轉／右轉。',,,'臺北景興國中 110'],
+['en','L5','單字','','Which "right" has a different meaning from the others?',['The shop is right next to the station.','Turn right at the corner.','Room 5 is the first one on the right.','My house is on your right.'],'right next to 的 right 是「正好、就在」，其他三個是「右邊」。',,,'臺北弘道國中 111'],
+['en','L6','文法','b2','A: Is Amy going to join us for dinner?　B: Yes, ______.',['she is','she does','she will going','she goes'],'問句用 is … going to，簡答就用 is。',,,'臺北景興國中 110'],
+['en','L6','文法','b4','______ a new computer ______ my brother NT$30,000 last month.',['Buying; cost','Buy; cost','Buying; spent','To buy; paid'],'動詞當主詞要用 V-ing 或 to V。「事情」花人錢用 cost，過去式同形。',,2,'臺北景興國中 110'],
+['en','L6','文法','b5','It ______ Ben an hour ______ home last night.',['took; to walk','spent; walking','took; walking','cost; to walk'],'It takes ＋ 人 ＋ 時間 ＋ to V。last night 用過去式 took。',,,'臺北景興國中 110'],
+['zh','C7','文意理解','n72','縣人說「久之，以為行已過，即出」，這句話主要說明什麼？',['驚動皇帝不是故意的','他想趁機攔車告狀','他不怕皇帝的車隊','他不知道自己在橋下'],'他以為車隊過去了才出來，是無心之過。',,,'高雄大灣國中 112、高雄大灣國中 114'],
+['zh','C8','文意理解','n82','父親認為，親自付出勞力才懂得享用。下列哪一句話的意思最接近？',['一分耕耘，一分收穫','前人種樹，後人乘涼','近水樓臺先得月','月是故鄉明'],'先付出，才有收穫，也才懂得珍惜。',,,'高雄國昌國中 114'],
+['zh','C9','文意理解','n92','「而當你終於無視地走過」的心情，和下列哪一句最接近？',['落花有意，流水無情','近水樓臺先得月','海內存知己，天涯若比鄰','有情人終成眷屬'],'一方深情等待，另一方毫無感覺。',,,'高雄中山國中 113、高雄大灣國中 112'],
+['zh','C9','文意理解','n92','〈一棵開花的樹〉是從誰的角度來寫？',['以「我」的口吻，由等待的人來說','由走過的路人來說','由佛祖來說','由旁觀的第三者來說'],'用第一人稱，讀者更能感受等待的心情。',,,'高雄大灣國中 112、高雄中山國中 113']
+];
+// 原有的題目中，考點和別校考卷相同的，補上出處
+const PASTT=[['hi','割讓給英國','桃園自強國中 112'],['hi','查禁鴉片','桃園自強國中 112'],['hi','外國商人只能在哪','桃園自強國中 112'],['hi','專門處理外交事務','桃園自強國中 112'],['hi','《辛丑和約》對中國最大','桃園自強國中 112、臺北弘道國中 112'],['hi','由西方傳教士創辦','桃園自強國中 112'],['hi','外國人在中國犯罪，卻由','桃園自強國中 112、臺北興雅國中 113'],['hi','中國給甲國一項新的優惠','桃園自強國中 112'],['hi','用武力逼迫日本','桃園自強國中 112、臺北興雅國中 110'],['hi','義和團打出的口號','桃園自強國中 112'],['hi','把哪一種商品大量賣到中國','桃園自強國中 112'],['hi','主戰場在中國東北','桃園自強國中 112'],['hi','自強運動成效有限','桃園自強國中 112'],['hi','由淺到深','桃園自強國中 112、臺北興雅國中 110'],['hi','為什麼被批評為「皇族內閣」','桃園自強國中 112、會考 110'],['hi','影響最深遠的一項','桃園自強國中 112'],['hi','甲午戰爭的爆發','桃園自強國中 112'],['hi','打倒洋鬼子','臺北興雅國中 113、會考 110'],['hi','秋瑾成為清末新女性','桃園自強國中 112'],['hi','最能代表中西文化融合','桃園自強國中 112、臺北興雅國中 112'],['hi','英國派馬加爾尼','臺北興雅國中 113'],
+['ci','票票等值','桃園自強國中 112、彰化田尾國中 112'],['ci','不能攜帶手機','桃園自強國中 112、彰化田尾國中 112'],['ci','公民投票是人民行使哪兩種','桃園自強國中 112、彰化田尾國中 112'],['ci','選舉過程的正確順序','桃園自強國中 112、彰化田尾國中 112'],['ci','被褫奪公權、還沒有復權','桃園自強國中 112'],['ci','投票當天，選民應該帶','彰化田尾國中 112'],['ci','「不屬於」政治參與','彰化田尾國中 112'],['ci','我國地方政府只有哪兩種','新北淡水國中 114'],['ci','憲法規定由誰解決','彰化田尾國中 112'],['ci','至少要達到多少','彰化田尾國中 112'],['ci','左營區的選民','會考 110'],['ci','屏東市的選民','會考 110'],
+['ge','櫻花前線','新北淡水國中 114、桃園自強國中 112'],['ge','櫻花開花的時間','彰化田尾國中'],['ge','楓葉變紅的時間','桃園自強國中 112'],['ge','「神風」','彰化田尾國中'],['ge','過度依賴少數大型財團','新北淡水國中 114、花蓮美崙國中 110'],['ge','共同警備區','花蓮美崙國中 110'],['ge','日本東北外海發生大地震','花蓮美崙國中 110、桃園自強國中 112'],['ge','智慧型農業','桃園自強國中 112'],['ge','多集中在太平洋沿岸','彰化田尾國中'],['ge','多火山、地震和溫泉','彰化田尾國中'],['ge','朝鮮半島地勢最高','桃園自強國中 112、花蓮美崙國中 110'],['ge','西岸（日本海側）卻下很多雪','桃園自強國中 112、彰化田尾國中'],['ge','「季風亞洲」最主要','桃園自強國中 112'],['ge','主要保留哪些部分','桃園自強國中 112、彰化田尾國中'],['ge','帶動韓劇','桃園自強國中 112'],['ge','日本人吃很多魚','桃園自強國中 112'],
+['sc','中間有圓孔的金屬片','108 課綱各校段考'],['sc','甲杯熱水放熱','108 課綱各校段考'],['sc','熱平衡的溫度是 50','108 課綱各校段考'],['sc','鐵軌之間','108 課綱各校段考'],['sc','冬天的湖面為什麼','108 課綱各校段考'],['sc','用手摸鐵桌','108 課綱各校段考'],['sc','蓬鬆的棉被比較保暖','108 課綱各校段考'],['sc','黑色的在太陽下','108 課綱各校段考'],['sc','放進 100 °C 的沸水中很久','108 課綱各校段考'],['sc','元素和化合物最大的差別','108 課綱各校段考'],['sc','要分辨純物質和混合物','108 課綱各校段考'],['sc','燃燒鎂帶','108 課綱各校段考'],['sc','大氣泡裡主要','108 課綱各校段考'],
+['ma','插入一樣多的數','會考 112'],['ma','5/27','臺北新興國中 110'],
+['zh','分成哪五類','高雄國昌國中 114'],['zh','何者指「兄弟」','高雄大灣國中 112']].filter(x=>x[2]);
+PASTQ.forEach(([s,u,t,tp,q,o,e,wk,lv,src])=>add({s,u,t,tp:tp||undefined,q,...(o.a?{a:o.a,un:o.un}:{o}),e,wk:wk||undefined,lv:lv||undefined,src},'px'+q));
+PASTT.forEach(([s,k,src])=>{const q=Object.values(Q).find(q=>q.s===s&&!q.src&&q.q.includes(k));if(q)q.src=src;else console.warn('past',k)});
+const srcTag=q=>q.src?`<div class="srct">${q.src.split('、').map(x=>/^會考/.test(x)?`<b>${x} 年考過</b>`:`${x}${/\d$/.test(x)?' 年':''}考古題`).join('、')}</div>`:'';
+const pastIds=(s,U)=>Object.values(Q).filter(q=>q.src&&q.s===s&&U.includes(q.u)).map(q=>q.id);
+
 // ===== 考試範圍：每次月考一筆。新增月考時，在最後面加一筆，並把該次的課別代號放進 u =====
 const EXAMS=[
  {id:'8a3',g:'二上',n:'第三次月考',u:{zh:['C7','C8','C9','C10','GU','WY','YW'],en:['L5','L6'],ma:['M1','M2','M3'],sc:['T1','T2','T3','T4','E1','E2'],hi:['H5','H6'],ge:['G5','G6'],ci:['V5','V6']}},
@@ -2722,6 +2832,19 @@ const hintOf=q=>{const W=WEAK.find(w=>w.id===q.wk),n=NOTES.find(x=>x[0]===q.tp);
  return{k:gKey(q),n:W?W.n:n?n[2]:`${US(q.u)}　${q.t}`,core:W?[`<b>${W.m}</b>`,...rs.slice(0,2)]:rs,how:W?W.how:n?n[4].slice(0,3).map(key):(TIP[q.t]||['先找出題目的關鍵字，再看選項']),note:n?n[0]:'',d:W&&W.d?W.id:''}};
 const hintBox=h=>`<div class="hint"><div class="ht">先想一想：${h.n}</div>${h.core.length?`<b>觀念</b><ul>${h.core.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}<b>解題方法</b><ul>${h.how.map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
 const diag=ids=>{const G={};ids.forEach(id=>{const q=getQ(id),k=gKey(q);(G[k]=G[k]||{k,q,ids:[],bad:0,uns:0}).ids.push(id);const w=S.wrong[id];if(w.n)G[k].bad+=w.n;if(w.g)G[k].uns++});return Object.values(G).sort((a,b)=>(b.bad*2+b.uns)-(a.bad*2+a.uns))};
+// ===== 弱點分析：只用錯題本和作答紀錄計算 =====
+const rateOf=k=>{let r=0,n=0;for(const id in S.stat){const q=Q[id];if(q&&inS(q.u)&&gKey(q)===k){r+=S.stat[id][0];n+=S.stat[id][0]+S.stat[id][1]}}return n>=5?{r,n,p:Math.round(r/n*100)}:null};
+const mixOf=ids=>ids.map(id=>[getQ(id),S.wrong[id]]).filter(([q,w])=>q.o&&w.v&&w.n&&w.v!==q.o[0]&&q.o.includes(w.v)&&w.v.length<=16&&q.o[0].length<=16&&!q.p&&!q.fig&&q.q.length<=60).sort((a,b)=>b[1].n-a[1].n||b[1].ts-a[1].ts).slice(0,5);
+function anaHtml(ids,D){
+ if(ids.length<3)return'';
+ const t=D[0],h=hintOf(t.q),R=rateOf(t.k),W=ids.map(i=>S.wrong[i]),rep=W.filter(w=>w.n>1).length,one=W.filter(w=>w.n===1).length,un=W.filter(w=>!w.n).length,near=W.filter(w=>w.k>0).length,mx=mixOf(ids),ss=Object.keys(SUBJ).filter(k=>ids.some(i=>getQ(i).s===k));
+ const ty=[[rep,'錯 2 次以上','觀念還沒懂，先看重點再練'],[one,'只錯 1 次','看完解說，再練一次'],[un,'答對但不確定','再做一次，確認真的會'],[near,'已經開始答對','連續答對 3 次就移除']].filter(x=>x[0]);
+ return`<section class="n ana"><h3>弱點分析</h3>
+ <p>最需要加強：<b class="key">${h.n}</b>（${SUBJ[t.q.s].n}）</p><p class="sub">${ids.length} 題裡有 ${t.ids.length} 題在這裡。${R?`這個觀念作答過 ${R.n} 次，答對 ${R.p}%。`:''}</p>
+ <div class="row"><button class="btn main" data-fixk="${t.k}">先練這個</button></div>
+ ${mx.length?`<details><summary>容易弄混的答案（會看到正解）</summary><ul class="mx">${mx.map(([q,w])=>`<li>${qh(q.q)}<br><s>${qh(w.v)}</s>　→　<b>${qh(q.o[0])}</b></li>`).join('')}</ul></details>`:''}
+ <h4>錯的情況</h4><div class="tw"><table>${ty.map(x=>`<tr><td>${x[1]}</td><td>${x[0]} 題</td><td>${x[2]}</td></tr>`).join('')}</table></div>
+ ${ss.length>1?`<h4>各科最弱的地方</h4><div class="tw"><table>${ss.map(k=>{const g=D.filter(x=>x.q.s===k),n=g.reduce((a,x)=>a+x.ids.length,0);return[n,`<tr><td>${SUBJ[k].n}</td><td>${n} 題</td><td>${hintOf(g[0].q).n}</td></tr>`]}).sort((a,b)=>b[0]-a[0]).map(x=>x[1]).join('')}</table></div>`:''}</section>`}
 function practiceFix(k){const g=diag(wrongIds()).find(x=>x.k===k);if(!g)return;const ids=g.ids.slice(0,12),q0=g.q,more=Object.values(Q).filter(q=>!q.p&&gKey(q)===k&&!ids.includes(q.id)).map(q=>[q.id,rank(q.id)]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]);
  const gs=Object.keys(GENS).filter(x=>k==='w~'+GENS[x].wk||k==='n~'+GENS[x].tp&&!GENS[x].wk);
  for(let i=0;i<60&&gs.length&&ids.length<Math.min(g.ids.length+3,10);i++){const id='g:'+gs[i%gs.length]+':'+Math.floor(Math.random()*1e9);if(!ids.some(y=>getQ(y).q===getQ(id).q))ids.push(id)}
@@ -2742,6 +2865,8 @@ const KEY='g8quiz.v1';let S={stat:{},wrong:{},hist:[],cur:null},saveOk=true;
 const load=()=>{try{const x=JSON.parse(localStorage.getItem(KEY));if(x)S=Object.assign(S,x)}catch(e){}};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));saveOk=true}catch(e){saveOk=false}};
 load();
+// 學校考卷的錯題：時間固定，所以練到移除或清除紀錄之後不會再跑回來
+{let n=0;[['ge',1798895400000,PAPERQ],['ma',1798895700000,PAPERM]].forEach(([s,T,L])=>{if(Date.now()<T+150*864e5&&(S.clr||0)<T)L.forEach(([,v,g,q])=>{const k=s+'-'+hash(q[3]);if(!Q[k]||S.wrong[k]||S.gone&&S.gone[k])return;if(Q[k].o)v=Q[k].o.find(o=>o===v||o===v+' 個')||v;S.wrong[k]={n:v?1:0,k:0,ts:T,u:T,v,...(g?{g:1}:{})};n++})});if(n)save()}
 if(S.cur){S.cur.items=S.cur.items.filter(i=>getQ(i.id));if(!S.cur.items.length)S.cur=null}
 const MASTER=3;
 const wrongIds=s=>Object.keys(S.wrong).filter(id=>{const q=getQ(id);return q&&inS(q.u)&&(!s||q.s===s)}).sort((a,b)=>S.wrong[b].n-S.wrong[a].n||S.wrong[b].ts-S.wrong[a].ts);
@@ -3081,7 +3206,7 @@ const V={
 home(){
  const c=S.cur&&!S.cur.done?S.cur:null;
  return`<h1>今天要練習哪一科？</h1>${scopeTag()}${c?`<div class="note row"><span>有一份還沒交的考卷：${esc(c.title)}，寫了 ${c.items.filter(answered).length}／${c.items.length} 題</span><button class="btn main" data-go="exam">繼續作答</button></div>`:''}
- <div class="subs">${Object.entries(SUBJ).map(([k,s])=>{const w=wrongIds(k).length;return has(k)?`<button class="subj" data-go="set-${k}"><b>${s.n}</b><span class="sub">${[...new Set(units(k).map(US))].join('、')}<br>${Object.values(Q).filter(q=>q.s===k&&inS(q.u)).length} 題${w?`<br>要複習 ${w} 題`:''}</span></button>`:`<button class="subj" disabled><b>${s.n}</b><span class="sub">題庫還沒加入</span></button>`}).join('')}</div>`},
+ <div class="subs">${Object.entries(SUBJ).map(([k,s])=>{const w=wrongIds(k).length;return has(k)?`<button class="subj" data-go="set-${k}"><b>${s.n}</b><span class="sub">${Object.values(Q).filter(q=>q.s===k&&inS(q.u)).length} 題${w?`<br>要複習 ${w} 題`:''}</span></button>`:`<button class="subj" disabled><b>${s.n}</b><span class="sub">題庫還沒加入</span></button>`}).join('')}</div>`},
 set(k){
  const s=SUBJ[k];if(!s||!has(k))return V.home();const us=units(k);if(cfg.s!==k){cfg.s=k;cfg.u=cfg.t=null}setSub(k);
  const U=cfg.u||us,G=TG[k]||s.t.map(a=>[a==='閱讀'?'閱讀題組':a,[a]]);cfg.t=cfg.t||[...s.t];const w=wrongIds(k).length,ready=U.length&&cfg.t.length&&(Object.values(Q).some(q=>q.s===k&&U.includes(q.u)&&cfg.t.includes(q.t)&&(!cfg.lv||(q.lv||1)===cfg.lv)));
@@ -3092,7 +3217,7 @@ set(k){
  <details class="fold" id="f-t" ${cfg.ot?'open':''}><summary>題型<span>${!cfg.t.length?'還沒選':cfg.t.length===s.t.length?'全部':G.filter(([,a])=>a.every(y=>cfg.t.includes(y))).map(x=>x[0].replace(/（.*/,'')).join('、')}</span></summary><div class="row">${G.map(([n,a],i)=>chip('checkbox','t',i,n,a.every(y=>cfg.t.includes(y)))).join('')}</div></details>
  <h2>難度</h2><div class="row">${[[0,'混合'],[1,'只考基礎'],[2,'只考進階']].map(([a,b])=>chip('radio','lv',a,b,cfg.lv===a)).join('')}</div>
  <h2>題數</h2><div class="row">${[10,20,30,50].map(a=>chip('radio','n',a,a+' 題',cfg.n===a)).join('')}</div>
- <div class="row" style="margin-top:28px"><button class="btn main" data-act="new" data-s="${k}" ${ready?'':'disabled'}>開始考試</button><button class="btn" data-act="rd3" data-s="${k}">閱讀練習 3 篇</button>${w?`<button class="btn" data-act="rew" data-s="${k}">複習錯題（${w}）</button>`:''}</div>
+ <div class="row" style="margin-top:28px"><button class="btn main" data-act="new" data-s="${k}" ${ready?'':'disabled'}>開始考試</button><button class="btn" data-act="rd3" data-s="${k}">閱讀練習 3 篇</button>${(n=>n?`<button class="btn" data-act="past" data-s="${k}">考古題（${n}）</button>`:'')(pastIds(k,U).length)}${w?`<button class="btn" data-act="rew" data-s="${k}">複習錯題（${w}）</button>`:''}</div>
  <p class="sub">${ready?'每次出題都不同，會先出沒做過的和錯過的題目。範圍小時，題數可能比選的少。':cfg.t.length?'這個範圍沒有符合的題目，請多選一些。':'題型至少選一個。'}</p>`},
 exam(){
  const c=S.cur;if(!c)return V.home();
@@ -3109,7 +3234,7 @@ exam(){
   else b=`<div class="opts">${it.o.map((o,j)=>{const L='ABCD'[j];
    if(!d)return`<button class="opt ${it.v===o?'sel':''}" aria-pressed="${it.v===o}" data-i="${i}" data-j="${j}"><i>(${L})</i><span>${esc(o)}</span></button>`;
    const g=o===it.c,x=it.v===o&&!g;return`<div class="opt ${g?'good':x?'bad':''}"><i>(${L})</i><span>${esc(o)}</span>${g?'<em>正解</em>':x?'<em>你選的</em>':''}</div>`}).join('')}</div>${d&&!answered(it)?'<div class="ans">沒有作答</div>':''}`;
-  h+=`<div class="q" id="q${i}"><div class="no">${i+1}.${mark}</div><div><div class="qt" lang="${q.s==='en'?'en':'zh-Hant'}">${q.lv?'<span class="lv">進階</span>':''}${qh(q.q)}${q.say?` <button class="say" data-say="${esc(q.say)}">聽發音</button>`:''}</div>${q.fig||''}${b}${d?`<div class="exp">${esc(q.e)}${it.grad?'\n連續答對 3 次，已從錯題本移除。':''}${q.w&&q.s==='en'?` <button class="say" data-say="${esc(q.w)}">聽發音</button>`:''}${q.tp?` <button class="say" data-note="${q.tp}">看重點</button>`:''}</div>${lecBtns('i-'+i)}`:''}${!d?`<label class="uns"><input type="checkbox" data-u="${i}" ${it.g?'checked':''}>不確定（用猜的）</label>`:it.r?`<label class="uns"><input type="checkbox" data-u="${i}" ${it.g?'checked':''}>${it.g?it.ch?'換過答案，已放進不確定清單':'不確定，已放進錯題本':'這題是猜的，放進錯題本'}</label>`:''}</div></div>`});
+  h+=`<div class="q" id="q${i}"><div class="no">${i+1}.${mark}</div><div><div class="qt" lang="${q.s==='en'?'en':'zh-Hant'}">${q.lv?'<span class="lv">進階</span>':''}${qh(q.q)}${q.say?` <button class="say" data-say="${esc(q.say)}">聽發音</button>`:''}</div>${srcTag(q)}${q.fig||''}${b}${d?`<div class="exp">${esc(q.e)}${it.grad?'\n連續答對 3 次，已從錯題本移除。':''}${q.w&&q.s==='en'?` <button class="say" data-say="${esc(q.w)}">聽發音</button>`:''}${q.tp?` <button class="say" data-note="${q.tp}">看重點</button>`:''}</div>${lecBtns('i-'+i)}`:''}${!d?`<label class="uns"><input type="checkbox" data-u="${i}" ${it.g?'checked':''}>不確定（用猜的）</label>`:it.r?`<label class="uns"><input type="checkbox" data-u="${i}" ${it.g?'checked':''}>${it.g?it.ch?'換過答案，已放進不確定清單':'不確定，已放進錯題本':'這題是猜的，放進錯題本'}</label>`:''}</div></div>`});
  const gu=c.items.filter(i=>i.r&&i.g).length,bad=c.items.filter(i=>!i.r).length,un=c.items.filter(i=>i.un).length;
  return`<div class="paper"><div class="ph"><div><h1>${esc(c.title)}</h1><div class="sub">${d?`答對 ${c.ok} 題${gu?`（其中 ${gu} 題不確定）`:''}，答錯 ${bad} 題`:`共 ${c.items.length} 題，寫完按「交卷」才會對答案`}</div></div>${d?`<div class="score" aria-label="${c.score} 分">${c.score}</div>`:''}</div>
  ${d&&bad?`<div class="row"><label class="chip"><input type="checkbox" id="ow" ${onlyWrong?'checked':''}><span>只看錯的</span></label><span class="sub">錯題已經自動存進錯題本</span></div>`:''}
@@ -3148,12 +3273,13 @@ wrong(){
  return`<h1>錯題本</h1>${scopeTag()}<p>答錯 ${nb} 題，不確定 ${ng} 題。同一題有把握地連續答對 3 次，就會從這裡移除。</p>
  ${ss.length>1?`<div class="row">${R('ws','','全部科目',!ws)}${ss.map(k=>R('ws',k,SUBJ[k].n,ws===k)).join('')}</div>`:''}
  <div class="row"><button class="btn main" data-act="redo">${ids.length>20?'練習最常錯的 20 題':`練習這 ${ids.length} 題`}</button></div>
+ ${anaHtml(ids,D)}
  <h2>不懂的地方</h2>
  ${D.slice(0,moreD?99:5).map(g=>{const h=hintOf(g.q);return`<section class="w dg"><div class="dh"><div><b>${h.n}</b><div class="sub">${SUBJ[g.q.s].n}　${[g.bad?`錯 ${g.bad} 次`:'',g.uns?`不確定 ${g.uns} 題`:''].filter(Boolean).join('，')}</div></div><button class="btn" data-fixk="${g.k}">看提示練習</button></div><details><summary>看觀念和解題方法</summary>${hintBox(h).replace(/<div class="ht">.*?<\/div>/,'')}${h.note?`<button class="say" data-note="${h.note}">看完整重點</button>`:''}</details></section>`}).join('')}
  ${D.length>5&&!moreD?`<div class="row"><button class="btn" data-act="mored">顯示其他 ${D.length-5} 個</button></div>`:''}
  <details class="allq"><summary>全部題目（${ids.length}）</summary>
  ${ids.map(id=>{const q=getQ(id),w=S.wrong[id],a=q.a?q.a[0]:q.o?q.o[0]:q.mk()[0];
- return`<div class="w"><div class="sub">${SUBJ[q.s].n}　${US(q.u)}　${q.t}${q.p?'　'+esc(PASS[q.p].title):''}　${w.n?`錯 ${w.n} 次`:''}${w.g?`<span class="ug">不確定</span>`:''}${w.k?`　已答對 ${w.k} 次`:''}</div><div class="qt">${qh(q.q)}</div>${q.fig||''}<details><summary>看答案</summary><div class="ans">${w.v?(q.h?`上次寫：${inkSvg(w.v,'sm')}`:`上次寫：<s>${esc(w.v)}</s><br>`):''}正確答案：<b>${esc(q.un?mi(a)+' '+q.un:a)}</b></div><div class="exp">${esc(q.e)}</div>${lecBtns('q-'+id)}</details></div>`}).join('')}</details>`},
+ return`<div class="w"><div class="sub">${SUBJ[q.s].n}　${US(q.u)}　${q.t}${q.p?'　'+esc(PASS[q.p].title):''}　${w.n?`錯 ${w.n} 次`:''}${w.g?`<span class="ug">不確定</span>`:''}${w.k?`　已答對 ${w.k} 次`:''}</div><div class="qt">${qh(q.q)}</div>${srcTag(q)}${q.fig||''}<details><summary>看答案</summary><div class="ans">${w.v?(q.h?`上次寫：${inkSvg(w.v,'sm')}`:`上次寫：<s>${esc(w.v)}</s><br>`):''}正確答案：<b>${esc(q.un?mi(a)+' '+q.un:a)}</b></div><div class="exp">${esc(q.e)}</div>${lecBtns('q-'+id)}</details></div>`}).join('')}</details>`},
 read:readHtml,
 log(k){
  if(k==='read')return readHtml();
@@ -3182,6 +3308,7 @@ const ACT={...SYACT,
  gochk(){const i=S.cur.items.findIndex(x=>x.un);$('#q'+i).scrollIntoView({block:'center'})},
  logout(){readFlush();authed=false;loginMsg='';try{localStorage.removeItem(AKEY)}catch(e){}go('home')},
  drnext(){const q=dr.cur.q;let n;do n=DR[dr.k]();while(n.q===q);Object.assign(dr,{cur:n,i:0,bad:false,pick:[]});render()},
+ past(b){const s=b.dataset.s,I=pastIds(s,cfg.u||units(s)).map(i=>[i,rank(i)-(/會考/.test(Q[i].src)?.8:0)]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]).reduce((a,i)=>a.length<cfg.n&&!leak(getQ(i),a)?[...a,i]:a,[]);start(shuf(I),SUBJ[s].n+'考古題卷',s)},
  new(b){const s=b.dataset.s,us=units(s),U=cfg.u||us;start(compose(s,U,cfg.t,cfg.n,cfg.lv),`${SUBJ[s].n}${cfg.lv===2?'進階':cfg.lv?'基礎':'練習'}卷　${!cfg.u?scopeName():U.length===1?SUBJ[s].u[U[0]]:[...new Set(U.map(US))].join('、')}`,s)},
  rd3(b){const s=b.dataset.s,U=cfg.u||units(s),f=u=>Object.values(PASS).filter(p=>p.s===s&&u.includes(p.u)).map(p=>[p,p.ids.reduce((a,i)=>a+rank(i),0)/p.ids.length]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]);let P=f(U);if(P.length<3)P=[...P,...f(units(s)).filter(p=>!P.includes(p))];start(P.slice(0,3).flatMap(p=>p.ids),SUBJ[s].n+'　閱讀練習',s)},
  rew(b){ws=b.dataset.s;location.hash='#wrong'},mored(){moreD=true;render(false)},
